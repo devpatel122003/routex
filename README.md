@@ -327,7 +327,10 @@ docs/                   design note, requirements, release notes, screenshots
 - The map is a schematic equirectangular projection; world-scale graphs show
   Natural Earth land outlines (public domain) for orientation only.
 - Benchmarks ran on one shared VM, on synthetic graphs up to 5,000 airports and
-  the 3,214-airport OpenFlights network. Nothing is claimed beyond that.
+  the 3,214-airport OpenFlights network, and the full synthetic run was
+  reproduced on a GitHub-hosted runner with the same 57/57 checks and identical
+  work counts ([details](BENCHMARKS.md#hosted-reproduction-github-actions)).
+  Nothing is claimed beyond that.
 
 ## License
 

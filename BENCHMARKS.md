@@ -212,6 +212,22 @@ Validation: 57/57 checks passed ([validation.json](benchmarks/runs/2026-12-22-fu
 | 5000 | 994 | 2,557.5 | 805.5 | 140.0 | 0.31 | 0.05 |
 <!-- bench:end -->
 
+## Hosted reproduction (GitHub Actions)
+
+The full profile was rerun on a GitHub-hosted runner (AMD EPYC 9V74, 4 usable
+CPUs, Python 3.12.16) at revision `24a4998`, which has the same search code as
+the run above: [workflow run 50977389707](https://github.com/devpatel122003/routex/actions/runs/50977389707).
+GitHub keeps its uploaded raw data for 14 days.
+
+- Validation: 57/57 checks passed, as in the committed run.
+- Work counts matched exactly, as they should for deterministic searches. At
+  5,000 airports the mean airports expanded were 2,480.0 for Dijkstra, 491.6 for
+  A\* and 239.1 for ALT on distance, and 1,032.2 for A\* and 269.2 for ALT on fare.
+- Wall-clock times differ because the hardware differs. Cold p50 at 5,000
+  airports on distance: Dijkstra 8,125.9 µs, A\* 1,822.1 µs, ALT 1,032.8 µs
+  (committed run: 6,852.7, 1,482.0 and 935.4 µs). The ordering and the rough
+  ratios held.
+
 ## Real network (OpenFlights)
 
 The same harness on the [OpenFlights](https://openflights.org/data.php) airport
