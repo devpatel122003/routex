@@ -51,6 +51,8 @@
   states, so the slowest alternatives request measured went from 3.8 s to 0.4 s.
 
 ## Changed
+- CI: a push no longer cancels a manually started full-benchmark run. The
+  full profile was reproduced on a GitHub-hosted runner (57/57 checks).
 - `routing.py` is now a compatibility facade. `test_routes.py` is unchanged and
   passes.
 - `closed` must be a list. A string such as `"CE"` used to be split into
