@@ -1,0 +1,108 @@
+{
+  "meta": {
+    "run": "2026-12-22-ebe6730",
+    "started_utc": "2026-12-22T03:47:39+00:00",
+    "command": "python scripts/loadtest.py --out ../load4",
+    "revision": "ebe67309b7e2514cf02df319eceb31cb2cf76297",
+    "dirty": false,
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "usable_cpus": 4,
+    "python": "3.13.18",
+    "gunicorn": "27.0.1",
+    "clients": 4,
+    "seconds": 15.0,
+    "graph": "synthetic-1000"
+  },
+  "rows": [
+    {
+      "workers": 1,
+      "clients": 4,
+      "mix": "cold",
+      "seconds": 15.0,
+      "requests": 7144,
+      "throughput_rps": 475.7776011363567,
+      "p50_ms": 8.357030999832205,
+      "p95_ms": 11.28542800051946,
+      "p99_ms": 12.688464000348176,
+      "mean_ms": 8.379847952548596,
+      "status_codes": {
+        "200": 7144
+      }
+    },
+    {
+      "workers": 2,
+      "clients": 4,
+      "mix": "cold",
+      "seconds": 15.0,
+      "requests": 14507,
+      "throughput_rps": 966.520258901383,
+      "p50_ms": 4.087657000127365,
+      "p95_ms": 5.9559940000326606,
+      "p99_ms": 6.759373999557283,
+      "mean_ms": 4.116318301373437,
+      "status_codes": {
+        "200": 14507
+      }
+    },
+    {
+      "workers": 4,
+      "clients": 4,
+      "mix": "cold",
+      "seconds": 15.0,
+      "requests": 26758,
+      "throughput_rps": 1782.8351087642168,
+      "p50_ms": 2.225917999567173,
+      "p95_ms": 3.4894169994004187,
+      "p99_ms": 4.203748000691121,
+      "mean_ms": 2.226942091339794,
+      "status_codes": {
+        "200": 26758
+      }
+    },
+    {
+      "workers": 1,
+      "clients": 4,
+      "mix": "hot",
+      "seconds": 15.0,
+      "requests": 21897,
+      "throughput_rps": 1459.1095238875168,
+      "p50_ms": 2.611127999443852,
+      "p95_ms": 3.6907499998051208,
+      "p99_ms": 4.970756000147958,
+      "mean_ms": 2.721175832990137,
+      "status_codes": {
+        "200": 21897
+      }
+    },
+    {
+      "workers": 2,
+      "clients": 4,
+      "mix": "hot",
+      "seconds": 15.0,
+      "requests": 47196,
+      "throughput_rps": 3144.1122705494463,
+      "p50_ms": 1.192112000353518,
+      "p95_ms": 1.7487539998910506,
+      "p99_ms": 2.3297560001083184,
+      "mean_ms": 1.2549462302737577,
+      "status_codes": {
+        "200": 47196
+      }
+    },
+    {
+      "workers": 4,
+      "clients": 4,
+      "mix": "hot",
+      "seconds": 15.0,
+      "requests": 75124,
+      "throughput_rps": 5005.425651136425,
+      "p50_ms": 0.726412999938475,
+      "p95_ms": 1.2352519997875788,
+      "p99_ms": 1.6767459992479417,
+      "mean_ms": 0.7853806806332096,
+      "status_codes": {
+        "200": 75124
+      }
+    }
+  ]
+}

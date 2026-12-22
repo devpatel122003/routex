@@ -25,6 +25,11 @@
     "detail": "mismatched queries: []"
   },
   {
+    "check": "openflights: alt/distance matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
     "check": "openflights: bidijkstra/distance matches the oracle",
     "pass": true,
     "detail": "mismatched queries: []"

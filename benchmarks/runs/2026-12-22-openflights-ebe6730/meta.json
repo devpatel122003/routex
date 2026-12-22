@@ -1,6 +1,6 @@
 {
-  "started_utc": "2026-12-22T02:51:11+00:00",
-  "command": "python bench.py --profile openflights --out /tmp/claude-0/s/942099014810/scratchpad/ofrun",
+  "started_utc": "2026-12-22T03:40:16+00:00",
+  "command": "python bench.py --profile openflights --out ../of4",
   "profile": "openflights",
   "seed": 7,
   "sizes": [],
@@ -15,9 +15,11 @@
     "greedy/distance",
     "dijkstra/distance",
     "astar/distance",
+    "alt/distance",
     "bidijkstra/distance",
     "dijkstra/fare",
     "astar/fare",
+    "alt/fare",
     "bidijkstra/fare",
     "bfs/legs"
   ],
@@ -36,7 +38,7 @@
     "rel": 1e-09,
     "abs": 1e-06
   },
-  "revision": "059b01e955f14945d2596cff95074be84591c24e",
+  "revision": "ebe67309b7e2514cf02df319eceb31cb2cf76297",
   "dirty": false,
   "dirty_files": [],
   "hardware": {
@@ -57,7 +59,7 @@
     {
       "kind": "timing",
       "g": "openflights",
-      "seconds": 335.9
+      "seconds": 347.3
     }
   ],
   "failures": [],
@@ -68,7 +70,7 @@
       "mode": "observed",
       "airports": 3214,
       "legs": 36906,
-      "build_ms": 185.795539,
+      "build_ms": 197.623044,
       "queries": 1000,
       "distinct_pairs": 1000,
       "band_cuts_km": [
@@ -79,9 +81,16 @@
         "greedy/distance",
         "dijkstra/distance",
         "astar/distance",
+        "alt/distance",
         "bidijkstra/distance",
         "bfs/legs"
       ],
+      "landmark_ms": {
+        "distance": 108.211616
+      },
+      "landmark_bytes": {
+        "distance": 411392
+      },
       "meta": {
         "name": "openflights",
         "source": "OpenFlights airports.dat and routes.dat (https://openflights.org/data.php), direct routes only, one leg per directed airport pair. Route data was last updated in June 2014 and is historical.",
@@ -90,5 +99,5 @@
       }
     }
   ],
-  "finished_utc": "2026-12-22T02:58:11+00:00"
+  "finished_utc": "2026-12-22T03:47:38+00:00"
 }
