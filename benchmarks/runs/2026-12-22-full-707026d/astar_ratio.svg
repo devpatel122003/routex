@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 380" font-family="system-ui,sans-serif" role="img" aria-labelledby="t d">
+<title id="t">A* expansions relative to Dijkstra</title>
+<desc id="d">Median ratio of airports expanded by A* to airports expanded by Dijkstra on the same distance query, by great-circle distance band and graph size. Lower means A* explored fewer airports. Route distances were identical in every query.</desc>
+<rect width="720" height="380" fill="#ffffff"/>
+<text x="64" y="22" font-size="15" font-weight="600" fill="#191919">A* expanded 0.14–0.33× of Dijkstra&#x27;s airports (median), same route lengths</text>
+<text x="64" y="40" font-size="12" fill="#666666">Median of (A* airports expanded / Dijkstra airports expanded) per query; 1.0 = no saving. Reachable queries only.</text>
+<line x1="64" x2="700" y1="316.0" y2="316.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="56" y="320.0" font-size="11" fill="#666666" text-anchor="end">0.0</text>
+<line x1="64" x2="700" y1="264.0" y2="264.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="56" y="268.0" font-size="11" fill="#666666" text-anchor="end">0.2</text>
+<line x1="64" x2="700" y1="212.0" y2="212.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="56" y="216.0" font-size="11" fill="#666666" text-anchor="end">0.4</text>
+<line x1="64" x2="700" y1="160.0" y2="160.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="56" y="164.0" font-size="11" fill="#666666" text-anchor="end">0.6</text>
+<line x1="64" x2="700" y1="108.0" y2="108.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="56" y="112.0" font-size="11" fill="#666666" text-anchor="end">0.8</text>
+<line x1="64" x2="700" y1="56.0" y2="56.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="56" y="60.0" font-size="11" fill="#666666" text-anchor="end">1.0</text>
+<path d="M113.0 316.0V233.3q0 -4 4 -4h28.0q4 0 4 4V316.0Z" fill="#257de0"/>
+<text x="131.0" y="224.3" font-size="11" fill="#191919" text-anchor="middle">0.33</text>
+<path d="M151.0 316.0V277.1q0 -4 4 -4h28.0q4 0 4 4V316.0Z" fill="#f47230"/>
+<text x="169.0" y="268.1" font-size="11" fill="#191919" text-anchor="middle">0.17</text>
+<path d="M189.0 316.0V284.4q0 -4 4 -4h28.0q4 0 4 4V316.0Z" fill="#00b894"/>
+<text x="207.0" y="275.4" font-size="11" fill="#191919" text-anchor="middle">0.14</text>
+<text x="170.0" y="334" font-size="12" fill="#191919" text-anchor="middle">short third of queries</text>
+<path d="M325.0 316.0V263.9q0 -4 4 -4h28.0q4 0 4 4V316.0Z" fill="#257de0"/>
+<text x="343.0" y="254.9" font-size="11" fill="#191919" text-anchor="middle">0.22</text>
+<path d="M363.0 316.0V277.4q0 -4 4 -4h28.0q4 0 4 4V316.0Z" fill="#f47230"/>
+<text x="381.0" y="268.4" font-size="11" fill="#191919" text-anchor="middle">0.16</text>
+<path d="M401.0 316.0V283.6q0 -4 4 -4h28.0q4 0 4 4V316.0Z" fill="#00b894"/>
+<text x="419.0" y="274.6" font-size="11" fill="#191919" text-anchor="middle">0.14</text>
+<text x="382.0" y="334" font-size="12" fill="#191919" text-anchor="middle">medium third of queries</text>
+<path d="M537.0 316.0V259.8q0 -4 4 -4h28.0q4 0 4 4V316.0Z" fill="#257de0"/>
+<text x="555.0" y="250.8" font-size="11" fill="#191919" text-anchor="middle">0.23</text>
+<path d="M575.0 316.0V266.3q0 -4 4 -4h28.0q4 0 4 4V316.0Z" fill="#f47230"/>
+<text x="593.0" y="257.3" font-size="11" fill="#191919" text-anchor="middle">0.21</text>
+<path d="M613.0 316.0V267.4q0 -4 4 -4h28.0q4 0 4 4V316.0Z" fill="#00b894"/>
+<text x="631.0" y="258.4" font-size="11" fill="#191919" text-anchor="middle">0.20</text>
+<text x="594.0" y="334" font-size="12" fill="#191919" text-anchor="middle">long third of queries</text>
+<line x1="64" x2="700" y1="316" y2="316" stroke="#666666" stroke-width="1"/>
+<rect x="64" y="356" width="12" height="12" rx="2" fill="#257de0"/>
+<text x="82" y="366" font-size="12" fill="#191919">100 airports</text>
+<rect x="190" y="356" width="12" height="12" rx="2" fill="#f47230"/>
+<text x="208" y="366" font-size="12" fill="#191919">1000 airports</text>
+<rect x="324" y="356" width="12" height="12" rx="2" fill="#00b894"/>
+<text x="342" y="366" font-size="12" fill="#191919">5000 airports</text>
+</svg>

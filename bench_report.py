@@ -479,7 +479,7 @@ def main():
     except ValueError:
         rel = "."
     md = markdown(run, meta, rows, bands, checks, rel)
-    (run / "report.md").write_text(md)
+    (run / "report.md").write_text(markdown(run, meta, rows, bands, checks, "."))
     if a.update_docs:
         replace_block(ROOT / "BENCHMARKS.md", md)
         replace_block(ROOT / "README.md", headline(meta, rows, bands, checks, rel))
