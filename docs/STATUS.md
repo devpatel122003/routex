@@ -1,0 +1,26 @@
+# RouteX v2: status against the brief
+
+Branch `claude/keen-bell-smuq0p`, baseline `04962d494f03d1e03a528babb94adaacc34ded94`
+(main). Work is committed locally only. Nothing was pushed, merged or published.
+
+| Stage | Status | Evidence |
+|---|---|---|
+| 0 Baseline | Done | v1: 2/2 tests pass. `bench.py` reproduced 29/33/33 exactly (`benchmarks/v1/`). Defects found: `/?closed=Z` returned 500, and `closed:"CE"` was split into characters. Both are fixed and tested. `test_routes.py` is kept byte-for-byte as the characterization test. Design note: `docs/DESIGN.md` |
+| 1 Data and graph semantics | Done | `routex/ingest.py` (manifest provenance and rejection report), `graph.py` (immutable CSR snapshots, three modes), `spatial.py` (grid vs brute force, poles and antimeridian). Bundled offline fixture is in `data/fixture/`. Licensed import works via `ROUTEX_DATA_DIR`; no third-party data is bundled |
+| 2 Algorithms and constraints | Done | BFS, Dijkstra, A\* (distance and proven fare floor), greedy, bidirectional Dijkstra with fallback, Yen (k ≤ 10), capped Pareto. `tests/test_algorithms.py` checks them against an exhaustive oracle and covers the named edge cases. `tests/test_cache.py` checks cache keys and closures |
+| 3 Interactive map | Done, one item deferred | `templates/index.html`, `static/app.js`: offline projection with 180° wrap, every requested control, legend with text, replay with pause/step/speed/cancel, keyboard, reduced motion, compare, share URL, SVG fallback. **Deferred:** the optional MapLibre layer. **Not done:** local GeoJSON coastlines (no licensed source bundled). Map and table are linked through row clicks, but there is no hover highlighting |
+| 4 Scale and correctness | Done | `bench.py --profile full`: all ordered pairs on the fixture, plus 1,000 queries each at 100/1,000/5,000 airports. 49/49 validation checks pass. Browser tests: `tests/browser/smoke.mjs`, 14/14. No C++/PostGIS (no measured bottleneck) |
+| 5 Showcase | Done (no video) | README four-step demo, `docs/demo.md` timed script, real screenshots, `astar_ratio.svg` and `expanded_by_query.svg` generated from raw data, `docs/ARTICLE.md` draft |
+| 6 Reproducible evidence | Done, hosted run unverified | Run directory with meta, raw gz JSONL, validation, generated tables. `.github/workflows/test.yml`: dispatch inputs, timeouts, least privilege, locked deps. The YAML parses locally. **No hosted run, so no badge** |
+| 7 Presentation and release gate | Done locally | README, `docs/INTERVIEW.md`, `docs/RELEASE_NOTES.md`, `docs/launch/`. Fresh clone verified with lint, format, mypy, 204 tests, bench smoke, demo smoke and 14/14 browser checks |
+
+## Known gaps and next exact actions
+
+1. Push the branch and open a PR (left for Dev, since the brief said work locally). Then check
+   that the hosted `tests` workflow passes on Python 3.12. Local runs used Python 3.13.18,
+   because 3.12 is not installed here.
+2. Optional MapLibre layer: add only with a self-hosted style. No paid tiles.
+3. Record the 75-second video following `docs/demo.md`.
+4. Confirm how RouteX relates to the 2023 FlightRoute project before using the resume bullets.
+5. Other portfolio repos (AgentForge, RelayQ, FlashKV, RecallDB, VisionEdge) and the
+   portfolio site were not started. This session had access to `routex` only.
