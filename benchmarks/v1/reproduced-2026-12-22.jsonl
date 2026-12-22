@@ -1,0 +1,4 @@
+{"build_ms": 0.1942479999996749}
+{"algorithm": "greedy", "valid": 0.29, "extra_km": 0.0, "expanded": 1.59, "cold_ms": 0.043422829999926194, "warm_ms": 0.005628239999850848, "peak_bytes": 40368}
+{"algorithm": "dijkstra", "valid": 0.33, "extra_km": 0.0, "expanded": 1.87, "cold_ms": 0.04370372000032319, "warm_ms": 0.005574349999903916, "peak_bytes": 41020}
+{"algorithm": "astar", "valid": 0.33, "extra_km": 0.0, "expanded": 1.67, "cold_ms": 0.0488783599999465, "warm_ms": 0.005733390000060012, "peak_bytes": 41096}
