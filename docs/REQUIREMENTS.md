@@ -45,5 +45,6 @@ Checked in `test_routes.py` (unchanged from v1), `tests/test_api_viz.py` and the
 ## Interface
 
 - `POST /v1/route`, `/v1/trace`, `/v1/alternatives`, `/v1/pareto`; `GET /v1/graphs[/name]`, `/v1/trace/<id>`, `/svg`, `/`.
+- The map shows k alternatives and the fare/legs front for the current query, and hovering a table row or option outlines it on the map.
 - The map works offline with no paid tiles, uses text labels alongside colour, honours reduced motion, is keyboard-operable, and has an SVG fallback without JavaScript.
 - The benchmark is reproducible from one command, writes raw data, and generates its tables and charts from it.

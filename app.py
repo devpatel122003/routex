@@ -8,7 +8,7 @@ from __future__ import annotations
 import os
 import uuid
 
-from flask import Flask, Response, jsonify, render_template, request
+from flask import Flask, Response, jsonify, render_template, request, send_from_directory
 
 from routex import registry
 from routex.cache import RouteCache
@@ -135,6 +135,12 @@ def graph_detail(name):
         legs=[] if g.simulated else [[a, b, round(km, 3), f] for a, b, km, f in g.edges()],
         cache=g.solve.stats(),
     )
+
+
+@app.get("/geo/land-110m.json")
+def land():
+    """Natural Earth 1:110m land outlines (public domain), for map orientation only."""
+    return send_from_directory(registry.ROOT / "data" / "geo", "land-110m.json", max_age=86400)
 
 
 @app.get("/healthz")

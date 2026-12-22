@@ -52,3 +52,30 @@ def test_traced_runs_bypass_cache():
     g = Graph(P, E)
     r = g.route("A", "D", trace=True)
     assert len(g.solve) == 0 and not r["cached"]
+
+
+def test_cache_survives_concurrent_get_put_and_eviction():
+    import threading
+
+    c = RouteCache(4)
+    errors = []
+
+    def worker(seed):
+        import random
+
+        rng = random.Random(seed)
+        try:
+            for _ in range(20000):
+                k = rng.randrange(16)
+                if c.get(k) is None:
+                    c.put(k, k)
+        except Exception as exc:  # pragma: no cover - only on a regression
+            errors.append(exc)
+
+    threads = [threading.Thread(target=worker, args=(i,)) for i in range(6)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert not errors and len(c) <= 4
+    assert c.hits + c.misses == 6 * 20000

@@ -53,6 +53,24 @@ async function main() {
     assert.equal(await page.locator("#map-a svg line.route").count() > 0, true);
   });
 
+  await check("table and map stay in sync: hovering a row outlines its path", async () => {
+    await page.hover("#compare-table tr[data-alg=dijkstra]");
+    assert.equal(await page.locator("#map-a line.hl").count(), 2);
+    await page.mouse.move(5, 5);
+    assert.equal(await page.locator("#map-a line.hl").count(), 0);
+  });
+
+  await check("other options: Yen alternatives and the fare/legs front", async () => {
+    await page.waitForFunction(() => /Hover or focus an option/.test(document.getElementById("options-note").textContent));
+    const alts = await page.locator("#alternatives li").allTextContents();
+    assert.equal(alts.length, 2, alts.join(" | ")); // only two loopless A→D routes exist
+    assert.match(alts[0], /A → B → D: 898\.1 km/);
+    const front = await page.locator("#pareto li").allTextContents();
+    assert.deepEqual(front.map((t) => t.split(":")[0]), ["7.00 SYN with 2 leg(s)"]);
+    await page.locator("#alternatives li").nth(1).focus();
+    assert.equal(await page.locator("#map-a line.hl").count(), 2);
+  });
+
   await check("select a route: greedy hits the dead end at E", async () => {
     await page.selectOption("#speed", "0");
     await page.selectOption("#algorithm", "greedy");
@@ -126,6 +144,8 @@ async function main() {
     assert.match(prog, /dijkstra: \d+ airports expanded/);
     assert.ok(Number(prog.match(/(\d+) airports/)[1]) < 986, "replay stopped before the end");
     assert.equal(await page.locator("#map-a line.route").count() > 0, true, "final route still shown");
+    assert.equal(await page.locator("#map-a path.coast").count(), 1, "land outlines drawn");
+    assert.equal(await page.isVisible("#land-note"), true);
   });
 
   await check("compare Dijkstra and A* on the same frozen query", async () => {

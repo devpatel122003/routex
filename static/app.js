@@ -88,7 +88,10 @@
     container.textContent = "";
     const proj = projection(graph.airports.map((a) => [a[1], a[2]]));
     const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": title });
+    const landLayer = el("g", { class: "land", "aria-hidden": "true" }, svg);
     const legLayer = el("g", {}, svg), nodeLayer = el("g", {}, svg), routeLayer = el("g", {}, svg);
+    const hlLayer = el("g", {}, svg);
+    if (graph.airports.length > 60 && land) drawLand(landLayer, proj);
     const legs = new Map(), nodes = new Map();
     const addLeg = (a, b, layer = legLayer) => {
       const key = `${a}>${b}`;
@@ -117,6 +120,13 @@
     container.appendChild(svg);
     return {
       svg, legs, nodes,
+      highlight(ids) {
+        hlLayer.textContent = "";
+        for (let i = 0; ids && i + 1 < ids.length; i++) {
+          proj.segs(graph.byId.get(ids[i]), graph.byId.get(ids[i + 1])).forEach(([[x1, y1], [x2, y2]]) =>
+            el("line", { x1, y1, x2, y2, class: "leg hl" }, hlLayer));
+        }
+      },
       reset() {
         svg.querySelectorAll(".rejected,.relaxed,.visited,.onroute").forEach((e) => e.classList.remove("rejected", "relaxed", "visited", "onroute"));
         routeLayer.textContent = "";
@@ -144,6 +154,27 @@
     const data = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
     if (!res.ok) throw new Error(data.detail ? `${data.error}: ${data.detail}` : data.error || `HTTP ${res.status}`);
     return data;
+  }
+
+  // Natural Earth 1:110m land outlines (public domain), drawn as strokes only so a
+  // ring that crosses the projection seam is simply broken, never filled wrongly.
+  let land = null;
+  async function loadLand() {
+    if (land !== null) return land;
+    try { land = (await api("/geo/land-110m.json")).rings; } catch { land = false; }
+    return land;
+  }
+  function drawLand(layer, proj) {
+    let d = "";
+    for (const ring of land) {
+      let prev = null;
+      for (const [lon, lat] of ring) {
+        const [x, y] = proj.xy([lat, lon]);
+        d += (prev === null || Math.abs(x - prev) > W / 2 ? "M" : "L") + x.toFixed(1) + " " + y.toFixed(1);
+        prev = x;
+      }
+    }
+    el("path", { d, class: "coast" }, layer);
   }
 
   async function loadGraph(name) {
@@ -265,6 +296,7 @@
     setStatus("Searching…");
     try {
       await loadGraph(q.graph);
+      if (graph.airports.length > 60) await loadLand();
       const algs = [q.algorithm, ...(q.compare && q.compare !== q.algorithm ? [q.compare] : [])];
       const body = { graph: q.graph, origin: q.origin, destination: q.destination, objective: q.objective, closed: q.closed, range: q.range, max_stops: q.max_stops };
       const datas = await Promise.all(algs.map((a) => api("/v1/trace", { ...body, algorithm: a, limit: BATCH }, abort.signal)));
@@ -283,6 +315,8 @@
       setStatus(animate && !reduceMotion ? `Replaying… ${summary}` : summary);
       session.raf = requestAnimationFrame(tick);
       highlightRow(q.algorithm);
+      $("land-note").hidden = !(graph.airports.length > 60 && land);
+      loadOptions(body, abort.signal, panels[0]);
     } catch (e) {
       if (!abort.signal.aborted) showError(e.message);
     } finally {
@@ -298,6 +332,41 @@
     b.type = "button"; b.className = "secondary"; b.textContent = "Retry";
     b.addEventListener("click", () => run(true));
     s.appendChild(b);
+  }
+
+  // Alternatives (Yen) and fare/legs trade-offs for the same frozen query.
+  function optionItem(o, panel, text) {
+    const li = document.createElement("li");
+    li.tabIndex = 0;
+    li.textContent = text;
+    const on = () => panel.highlight(o.itinerary), off = () => panel.highlight(null);
+    li.addEventListener("mouseenter", on); li.addEventListener("focus", on);
+    li.addEventListener("mouseleave", off); li.addEventListener("blur", off);
+    return li;
+  }
+  async function loadOptions(body, signal, panel) {
+    const alt = $("alternatives"), par = $("pareto"), note = $("options-note");
+    alt.textContent = ""; par.textContent = ""; note.textContent = "Loading other options…";
+    try {
+      const objective = body.objective;
+      const a = await api("/v1/alternatives", { graph: body.graph, origin: body.origin, destination: body.destination, objective, closed: body.closed, range: body.range, max_stops: body.max_stops, k: 3 }, signal);
+      a.paths.forEach((p) => alt.appendChild(optionItem(p, panel,
+        `${p.itinerary.join(" → ")}: ${p.distance.toFixed(1)} km` + (p.cost !== null ? `, fare ${p.cost.toFixed(2)} ${graph.fare_currency || ""}` : "") + `, ${p.stops} stop(s)`)));
+      if (!a.paths.length) alt.appendChild(Object.assign(document.createElement("li"), { textContent: "No route under these constraints." }));
+      let msg = a.note ? `${a.note}. ` : "";
+      if (!graph.simulated) {
+        const p = await api("/v1/pareto", { graph: body.graph, origin: body.origin, destination: body.destination, closed: body.closed, range: body.range, max_stops: body.max_stops }, signal);
+        p.options.forEach((o) => par.appendChild(optionItem(o, panel,
+          `${o.cost.toFixed(2)} ${graph.fare_currency || ""} with ${o.legs} leg(s): ${o.itinerary.join(" → ")}`)));
+        if (!p.options.length) par.appendChild(Object.assign(document.createElement("li"), { textContent: "No fared route under these constraints." }));
+        if (!p.complete) msg += p.note;
+      } else {
+        par.appendChild(Object.assign(document.createElement("li"), { textContent: "Range-only legs have no fares." }));
+      }
+      note.textContent = msg + "Hover or focus an option to outline it on the first map.";
+    } catch (e) {
+      if (!signal.aborted) note.textContent = `Could not load other options: ${e.message}`;
+    }
   }
 
   function highlightRow(alg) {
@@ -335,6 +404,11 @@
     });
     $("cancel").addEventListener("click", cancelReplay);
     document.querySelectorAll("#compare-table tbody tr").forEach((tr) => {
+      const ids = tr.dataset.itinerary ? tr.dataset.itinerary.split(" ") : null;
+      const on = () => session && session.tracks[0].panel.highlight(ids);
+      const off = () => session && session.tracks[0].panel.highlight(null);
+      tr.addEventListener("mouseenter", on); tr.addEventListener("focus", on);
+      tr.addEventListener("mouseleave", off); tr.addEventListener("blur", off);
       const pick = () => { $("objective").value = "distance"; syncOptions(); $("algorithm").value = tr.dataset.alg; run(true); };
       tr.addEventListener("click", pick);
       tr.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });

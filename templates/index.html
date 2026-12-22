@@ -98,20 +98,29 @@
     <li><span class="sw reject"></span>Rejected leg (dotted vermillion)</li>
     <li><span class="sw visited"></span>Airport the search expanded (orange ring)</li>
     <li><span class="sw closed">×</span>Closed airport</li>
+    <li><span class="sw hl"></span>Path you are hovering (thick pink)</li>
     <li><span class="sw sim"></span>Simulated range-only leg (dashed)</li>
   </ul>
   <h3>Itinerary</h3>
   <ol id="itinerary">{% for a in chosen.itinerary %}<li>{{ a }}</li>{% endfor %}</ol>
   <p id="explain" class="explain">{{ chosen.explanation or '' }}</p>
 
+  <p class="hint" id="land-note" hidden>Grey outlines: Natural Earth land (public domain), for orientation only. The airports and legs are still synthetic.</p>
+  <h3>Other options for this query</h3>
+  <div class="options">
+    <div><h4>Next-best loopless routes (Yen, k = 3, current objective)</h4><ol id="alternatives" class="opts"></ol></div>
+    <div><h4>Fare vs number of legs (every non-dominated trade-off)</h4><ul id="pareto" class="opts"></ul></div>
+  </div>
+  <p class="hint" id="options-note" aria-live="polite"></p>
+
   <h3>Same query, three distance searches</h3>
   <div class="table-wrap">
   <table id="compare-table">
-    <caption>Distance objective with the closures and range above. Rows are clickable.</caption>
+    <caption>Distance objective with the closures and range above. Hover or focus a row to outline its path; click to replay it.</caption>
     <thead><tr><th scope="col">Search</th><th scope="col">Path</th><th scope="col">km</th><th scope="col">Stops</th><th scope="col">Airports expanded</th></tr></thead>
     <tbody>
     {% for k, v in rows.items() %}
-      <tr data-alg="{{ k }}" tabindex="0"><th scope="row">{{ k }}</th><td>{{ v.error or v.itinerary|join(' → ') }}</td><td>{{ v.distance|default(0)|round(1) if v.itinerary else '—' }}</td><td>{{ v.stops if v.itinerary else '—' }}</td><td>{{ v.expanded }}</td></tr>
+      <tr data-alg="{{ k }}" data-itinerary="{{ v.itinerary|join(' ') }}" tabindex="0"><th scope="row">{{ k }}</th><td>{{ v.error or v.itinerary|join(' → ') }}</td><td>{{ v.distance|default(0)|round(1) if v.itinerary else '—' }}</td><td>{{ v.stops if v.itinerary else '—' }}</td><td>{{ v.expanded }}</td></tr>
     {% endfor %}
     </tbody>
   </table>

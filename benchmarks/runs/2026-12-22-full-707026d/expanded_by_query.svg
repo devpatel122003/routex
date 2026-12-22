@@ -2,7 +2,7 @@
 <title id="t">Airports expanded per query, 1000-airport graph</title>
 <desc id="d">Each query appears twice: once for Dijkstra and once for A*. Horizontal axis is great-circle distance between origin and destination in km, vertical axis is airports expanded. 987 reachable queries.</desc>
 <rect width="720" height="400" fill="#ffffff"/>
-<text x="70" y="22" font-size="15" font-weight="600" fill="#191919">Same queries, same route lengths: A* expands fewer airports</text>
+<text x="70" y="22" font-size="15" font-weight="600" fill="#191919">A* expanded fewer airports on 987 of 987 queries; same route length on 987</text>
 <text x="70" y="40" font-size="12" fill="#666666">1000-airport seeded graph, 987 reachable distance queries; one dot per query per algorithm.</text>
 <line x1="70" x2="700" y1="342.0" y2="342.0" stroke="#e4e4e4"/>
 <text x="62" y="346.0" font-size="11" fill="#666666" text-anchor="end">0</text>
