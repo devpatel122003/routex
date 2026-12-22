@@ -1,0 +1,247 @@
+[
+  {
+    "check": "no worker failures",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "check": "fixture: correctness rows present",
+    "pass": true,
+    "detail": "20 queries"
+  },
+  {
+    "check": "fixture: greedy/distance never beats the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "fixture: dijkstra/distance matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "fixture: astar/distance matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "fixture: bidijkstra/distance matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "fixture: dijkstra/fare matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "fixture: astar/fare matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "fixture: bidijkstra/fare matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "fixture: bfs/legs matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "fixture: every warm call was a cache hit",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "check": "fixture: equal sample counts per timed group",
+    "pass": true,
+    "detail": "sizes [20]"
+  },
+  {
+    "check": "fixture: memory rows for every solver",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "check": "100: correctness rows present",
+    "pass": true,
+    "detail": "1000 queries"
+  },
+  {
+    "check": "100: greedy/distance never beats the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "100: dijkstra/distance matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "100: astar/distance matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "100: bidijkstra/distance matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "100: dijkstra/fare matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "100: astar/fare matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "100: bidijkstra/fare matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "100: bfs/legs matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "100: every warm call was a cache hit",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "check": "100: equal sample counts per timed group",
+    "pass": true,
+    "detail": "sizes [1000]"
+  },
+  {
+    "check": "100: memory rows for every solver",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "check": "1000: correctness rows present",
+    "pass": true,
+    "detail": "1000 queries"
+  },
+  {
+    "check": "1000: greedy/distance never beats the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "1000: dijkstra/distance matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "1000: astar/distance matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "1000: bidijkstra/distance matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "1000: dijkstra/fare matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "1000: astar/fare matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "1000: bidijkstra/fare matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "1000: bfs/legs matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "1000: every warm call was a cache hit",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "check": "1000: equal sample counts per timed group",
+    "pass": true,
+    "detail": "sizes [1000]"
+  },
+  {
+    "check": "1000: memory rows for every solver",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "check": "5000: correctness rows present",
+    "pass": true,
+    "detail": "1000 queries"
+  },
+  {
+    "check": "5000: greedy/distance never beats the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "5000: dijkstra/distance matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "5000: astar/distance matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "5000: bidijkstra/distance matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "5000: dijkstra/fare matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "5000: astar/fare matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "5000: bidijkstra/fare matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "5000: bfs/legs matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "5000: every warm call was a cache hit",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "check": "5000: equal sample counts per timed group",
+    "pass": true,
+    "detail": "sizes [1000]"
+  },
+  {
+    "check": "5000: memory rows for every solver",
+    "pass": true,
+    "detail": ""
+  }
+]
