@@ -252,6 +252,20 @@ def scatter_chart(queries, graph, path: Path):
         return False
     W, H, L, R, T, B = 720, 400, 70, 20, 56, 58
     pw, ph = W - L - R, H - T - B
+    fewer = sum(q["res"]["astar/distance"][1] < q["res"]["dijkstra/distance"][1] for q in qs)
+    same = sum(
+        math.isclose(
+            q["res"]["astar/distance"][0],
+            q["res"]["dijkstra/distance"][0],
+            rel_tol=1e-9,
+            abs_tol=1e-6,
+        )
+        for q in qs
+    )
+    headline_text = (
+        f"A* expanded fewer airports on {fewer:,} of {len(qs):,} queries; "
+        f"same route length on {same:,}"
+    )
     xmax = max(q["gc_km"] for q in qs)
     ymax = max(max(q["res"]["dijkstra/distance"][1], q["res"]["astar/distance"][1]) for q in qs)
     xt, yt = _axis_ticks(0, xmax), _axis_ticks(0, ymax)
@@ -263,7 +277,7 @@ def scatter_chart(queries, graph, path: Path):
         f'<title id="t">Airports expanded per query, {graph}-airport graph</title>',
         f'<desc id="d">Each query appears twice: once for Dijkstra and once for A*. Horizontal axis is great-circle distance between origin and destination in km, vertical axis is airports expanded. {len(qs)} reachable queries.</desc>',
         f'<rect width="{W}" height="{H}" fill="#ffffff"/>',
-        f'<text x="{L}" y="22" font-size="15" font-weight="600" fill="{INK}">Same queries, same route lengths: A* expands fewer airports</text>',
+        f'<text x="{L}" y="22" font-size="15" font-weight="600" fill="{INK}">{escape(headline_text)}</text>',
         f'<text x="{L}" y="40" font-size="12" fill="{MUTED}">{graph}-airport seeded graph, {len(qs)} reachable distance queries; one dot per query per algorithm.</text>',
     ]
     for t in yt:

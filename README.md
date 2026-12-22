@@ -13,7 +13,7 @@ schedules, prices or availability.
 *Actual capture from `tests/browser/smoke.mjs`. From A, airport E looks closest
 to D, so greedy flies there. E has no onward leg, and greedy never backtracks.*
 
-## The demo in four steps
+## The demo in five steps
 
 1. **Greedy dead end.** Open the app, pick algorithm `greedy` and press *Find
    route*. The replay stops at E, and the page explains why.
@@ -21,7 +21,10 @@ to D, so greedy flies there. E has no onward leg, and greedy never backtracks.*
 3. **Close an intermediate airport.** Tick *B* under Closed airports. The route
    replans through C. Closures are part of each query, so a cached answer is never
    reused for the wrong network ([design note](docs/DESIGN.md)).
-4. **Larger graph, side by side.** Choose the 1,000-airport graph, from `S022` to
+4. **Other options.** Under the map, RouteX lists the next-best loopless routes
+   (Yen's algorithm) and every fare-versus-legs trade-off. Hover any option, or
+   any row of the comparison table, to outline it on the map.
+5. **Larger graph, side by side.** Choose the 1,000-airport graph, from `S022` to
    `S971`, and compare `dijkstra` with `astar`. Both find the same 22,977.3 km
    route. A\* expands fewer airports.
 
@@ -128,12 +131,13 @@ flowchart LR
   fare-per-km floor and becomes zero when any leg is free.
 - Range-only legs are simulated great-circle hops, drawn dashed. They are not
   services.
-- The map is a schematic equirectangular projection with no coastlines. A
-  MapLibre layer was not built.
+- The map is a schematic equirectangular projection. World-scale graphs show
+  Natural Earth land outlines (public domain, `data/geo/`) for orientation only.
+  A MapLibre layer was not built.
 - Benchmarks ran on one shared VM, up to 5,000 airports. Nothing is claimed
   beyond that.
-- No hosted CI run has been verified yet. The workflow file has only been checked
-  locally.
+- Every CI step passes locally on Python 3.12.3 and 3.13.18. The first hosted
+  GitHub Actions run is what confirms the workflow itself, so there is no badge yet.
 
 ## More
 

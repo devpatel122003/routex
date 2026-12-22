@@ -12,6 +12,9 @@
   algorithm, closures, reset, side-by-side comparison, replay with
   pause/step/speed/cancel, keyboard controls, reduced motion, share links and a
   no-JS fallback.
+- Alternatives (Yen) and fare/legs trade-offs listed under the map. Hovering a
+  table row or an option outlines it. World-scale graphs show Natural Earth land
+  outlines (public domain) for orientation.
 - Endpoints: `/v1/trace`, `/v1/alternatives`, `/v1/pareto`, `/v1/graphs`,
   `/svg`, `/healthz`.
 - Reproducible benchmark (`bench.py`, `bench_report.py`) with a networkx oracle,
@@ -19,6 +22,10 @@
   5,000 airports included.
 - Exhaustive-oracle tests, a Playwright browser smoke test, and CI with lint,
   format, types, tests and a benchmark smoke run (hosted run not yet verified).
+
+## Fixed
+- The route cache is now thread-safe. Under Flask's threaded server, a race could
+  have surfaced as a spurious 404 "unknown airport".
 
 ## Changed
 - `routing.py` is now a compatibility facade. `test_routes.py` is unchanged and

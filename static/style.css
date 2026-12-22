@@ -43,6 +43,7 @@ figcaption { font-size: .9rem; color: var(--muted); }
 .sw.closed { border: 0; width: 14px; height: auto; font-weight: 700; }
 .sw.sim { border-top: 2px dashed var(--leg); }
 .sw.tried { border-top: 2px dashed #56B4E9; }
+.sw.hl { border-top: 5px solid #CC79A7; }
 .range-label { display: block; }
 .explain { color: #8a1c00; }
 .table-wrap { overflow-x: auto; }
@@ -67,6 +68,14 @@ caption { text-align: left; color: var(--muted); font-size: .85rem; padding-bott
 .dense .node { stroke-width: 1; }
 .dense .node.visited { fill: var(--visited); stroke: var(--visited); stroke-width: 1; }
 .dense .node.onroute { fill: var(--route); stroke: #fff; stroke-width: 1.5; }
+.coast { fill: none; stroke: #8f9ca6; stroke-width: 1; }
+.leg.hl { stroke: #CC79A7; stroke-width: 5; stroke-opacity: .85; stroke-dasharray: none; stroke-linecap: round; }
+.options { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1200px) { .options { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.options h4 { margin: 0 0 4px; font-size: .95rem; }
+.opts { margin: 0; padding-left: 1.2em; font-size: .92rem; }
+.opts li { cursor: default; padding: 2px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+.opts li:hover, .opts li:focus { background: #fbeef5; }
 .closed-mark { stroke: #000; stroke-width: 2.5; }
 .lbl { font-size: 15px; fill: #111; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
