@@ -35,6 +35,7 @@ not a hand-picked one.*
 - [Testing and CI](#testing-and-ci)
 - [Project layout](#project-layout)
 - [Limitations](#limitations)
+- [License](#license)
 
 ## Why this project exists
 
@@ -327,6 +328,12 @@ docs/                   design note, requirements, release notes, screenshots
   Natural Earth land outlines (public domain) for orientation only.
 - Benchmarks ran on one shared VM, on synthetic graphs up to 5,000 airports and
   the 3,214-airport OpenFlights network. Nothing is claimed beyond that.
+
+## License
+
+Code: [MIT](LICENSE). Natural Earth land outlines in `data/geo/` are public
+domain. OpenFlights data is not included in this repository; the download script
+fetches it under its own license (ODbL v1.0, see [Real data](#real-data-openflights)).
 
 ## More
 

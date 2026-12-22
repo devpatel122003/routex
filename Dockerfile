@@ -9,7 +9,7 @@ WORKDIR /app
 COPY requirements-lock.txt ./
 RUN pip install --no-cache-dir -r requirements-lock.txt
 
-COPY app.py routing.py ./
+COPY app.py routing.py LICENSE ./
 COPY routex/ routex/
 COPY templates/ templates/
 COPY static/ static/

@@ -3,6 +3,7 @@ name = "routex"
 version = "2.0.0"
 description = "Constrained route search over synthetic airport graphs, with replayable traces"
 requires-python = ">=3.12"
+license = "MIT"
 
 [tool.pytest.ini_options]
 testpaths = ["test_routes.py", "tests"]

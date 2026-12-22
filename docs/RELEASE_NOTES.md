@@ -1,6 +1,7 @@
 # RouteX v2.0.0 (draft, not tagged or published)
 
 ## Added
+- MIT license (`LICENSE`).
 - `routex` package with separate layers: validated ingestion with a data-quality
   report, immutable graph snapshots with compact adjacency, a spatial grid for
   range-only legs, solvers, bounded traces, a bounded cache and offline SVG.
