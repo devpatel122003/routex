@@ -23,6 +23,9 @@ cache before the call; "warm" repeats the identical call so it must be a cache
 hit. Traced runs never touch the cache and are timed separately. Graph build
 time is measured apart from query time. Peak memory comes from separate
 processes, one per (graph, solver), so solvers cannot inflate each other.
+ALT's landmark preprocessing runs once per graph and objective before the
+warmup; its time and size are reported separately and excluded from latency
+and query memory.
 
 The openflights profile needs data/openflights/, made by
 scripts/fetch_openflights.py (ODbL data, not committed). That graph has no
@@ -54,9 +57,11 @@ SOLVERS = [  # (algorithm, objective); fare and legs results stay separate
     ("greedy", "distance"),
     ("dijkstra", "distance"),
     ("astar", "distance"),
+    ("alt", "distance"),
     ("bidijkstra", "distance"),
     ("dijkstra", "fare"),
     ("astar", "fare"),
+    ("alt", "fare"),
     ("bidijkstra", "fare"),
     ("bfs", "legs"),
 ]
@@ -172,6 +177,14 @@ def timing_worker(spec, n_queries, repeats, seed, out_dir, range_km):
     cuts = sorted(gc)
     t1, t2 = cuts[len(cuts) // 3], cuts[2 * len(cuts) // 3]
 
+    # ALT landmark preprocessing: timed on its own, before (and outside) query timing
+    landmark_ms, landmark_bytes = {}, {}
+    for obj in sorted({o for a, o in solvers if a == "alt"}):
+        t0 = time.perf_counter_ns()
+        lm = g.landmarks(obj)
+        landmark_ms[obj] = (time.perf_counter_ns() - t0) / 1e6
+        landmark_bytes[obj] = lm.nbytes()
+
     # warmup + correctness pass (not timed)
     qrows = []
     for qi, (s, t) in enumerate(queries):
@@ -257,6 +270,8 @@ def timing_worker(spec, n_queries, repeats, seed, out_dir, range_km):
         "distinct_pairs": len(set(queries)),
         "band_cuts_km": [round(t1, 1), round(t2, 1)],
         "solvers": [f"{a}/{o}" for a, o in solvers],
+        "landmark_ms": landmark_ms,
+        "landmark_bytes": landmark_bytes,
         "meta": dict(g.meta),
     }
     with open(out_dir / f"worker-{spec}.json", "w") as fh:
@@ -268,7 +283,7 @@ def memory_worker(spec, alg, obj, n_queries, seed, out_dir, range_km):
     g, _ = build(spec)
     build_peak = tracemalloc.get_traced_memory()[1]
     queries = make_queries(g, spec, n_queries, seed)
-    g.route(*queries[0], alg, obj, range=range_km)  # first call outside the window
+    g.route(*queries[0], alg, obj, range=range_km)  # first call (and ALT landmarks) outside
     g.solve.cache_clear()
     tracemalloc.reset_peak()
     base = tracemalloc.get_traced_memory()[0]

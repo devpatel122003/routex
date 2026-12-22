@@ -180,7 +180,7 @@ def home():
         g, q = _query_from_args(request.args)
         rows = {
             a: g.route(q["origin"], q["destination"], algorithm=a, **_constraints(q))
-            for a in COMPARE
+            for a in COMPARE + (() if g.simulated else ("alt",))
         }
         chosen = g.route(
             q["origin"],

@@ -5,6 +5,8 @@ Exact solvers
     dijkstra    distance or fare, non-negative weights (the reference solver)
     astar       distance with the great-circle heuristic; fare with the proven
                 fare-per-km floor (zero when any leg is free)
+    alt         A* whose bound is also the best landmark triangle-inequality
+                bound (routex.landmarks); needs stored legs
     bidijkstra  directed bidirectional Dijkstra for unconstrained requests;
                 a stop cap falls back to the reference solver
 Baseline
@@ -26,7 +28,7 @@ from collections import deque
 from .geo import distance, is_number
 from .trace import Trace
 
-ALGORITHMS = ("greedy", "dijkstra", "astar", "bfs", "bidijkstra")
+ALGORITHMS = ("greedy", "dijkstra", "astar", "alt", "bfs", "bidijkstra")
 OBJECTIVES = ("distance", "fare", "legs")
 MAX_CLOSED = 256
 MAX_K = 10
@@ -43,6 +45,8 @@ def _check(graph, origin, destination, algorithm, objective, closed, rng, max_st
         raise ValueError("objective legs requires algorithm bfs and vice versa")
     if algorithm == "greedy" and objective != "distance":
         raise ValueError("greedy supports objective distance only")
+    if algorithm == "alt" and graph.simulated:
+        raise ValueError("alt needs stored legs; range-only graphs have none")
     if not is_number(rng) or rng < 0:
         raise ValueError("range must be a finite non-negative number of km")
     if max_stops is not None:
@@ -152,16 +156,19 @@ def _failure(alg, expanded, examined, rejects, cap, **extra):
 
 
 def _heuristic(graph, t, alg, obj):
-    if alg != "astar":
+    if alg not in ("astar", "alt"):
         return None
     target = graph.coords[t]
     coords = graph.coords
+    base = None
     if obj == "distance":
-        return lambda i: distance(coords[i], target)
-    rho = graph.fare_per_km_floor
-    if rho <= 0:
-        return None  # zero heuristic: A* behaves like Dijkstra on fares
-    return lambda i: rho * distance(coords[i], target)
+        base = lambda i: distance(coords[i], target)  # noqa: E731
+    elif graph.fare_per_km_floor > 0:
+        rho = graph.fare_per_km_floor
+        base = lambda i: rho * distance(coords[i], target)  # noqa: E731
+    if alg == "alt":
+        return graph.landmarks(obj).bound(t, base)
+    return base  # None on fares with a free leg: A* behaves like Dijkstra
 
 
 # ---------------------------------------------------------------- solvers
@@ -263,13 +270,16 @@ def _reference(graph, s, t, alg, obj, closed, r, cap, trace):
                 continue
             ng = g + (w if obj == "distance" else f if need_fare else 1.0)
             if ng < best.get(nxt, INF):
+                hj = h(j) if h else 0.0
+                if hj == INF:  # ALT proved j cannot reach t at all
+                    continue
                 best[nxt] = ng
                 prev[nxt] = state
                 km, fare = acc[state]
                 acc[nxt] = (km + w, fare + f)
                 if trace is not None:
                     trace.relax(i, j, ng)
-                item = (ng + (h(j) if h else 0.0), ng, j, legs + 1)
+                item = (ng + hj, ng, j, legs + 1)
                 if fifo:
                     frontier.append(item)  # type: ignore[union-attr]
                 else:

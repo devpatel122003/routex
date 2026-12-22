@@ -10,10 +10,6 @@ on:
         description: "Also run the full benchmark profile (100 / 1,000 / 5,000 airports, ~10 min)"
         type: boolean
         default: false
-      browser:
-        description: "Also run the Playwright browser smoke test"
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -67,7 +63,6 @@ jobs:
           retention-days: 14
 
   browser:
-    if: github.event_name == 'workflow_dispatch' && inputs.browser
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -83,3 +78,22 @@ jobs:
       - run: python -m pip install -r requirements-lock.txt
       - run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
       - run: node tests/browser/smoke.mjs
+
+  docker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker build -t routex .
+      - run: docker run -d --name routex -p 8000:8000 routex
+      - name: Health check, a page and an ALT route through gunicorn
+        run: |
+          for i in $(seq 30); do curl -fsS localhost:8000/healthz && break; sleep 1; done
+          curl -fsS -o /dev/null localhost:8000/
+          curl -fsS -X POST localhost:8000/v1/route -H 'content-type: application/json' \
+            -d '{"origin":"A","destination":"D","algorithm":"alt"}' | grep -q '"itinerary":\["A","B","D"\]'
+          test "$(docker exec routex whoami)" = routex
+      - if: always()
+        run: docker logs routex; docker rm -f routex
