@@ -11,6 +11,7 @@ from .synth import synthetic_graph
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURE_DIR = ROOT / "data" / "fixture"
+OPENFLIGHTS_DIR = ROOT / "data" / "openflights"  # made by scripts/fetch_openflights.py
 
 _BUILDERS = {
     "fixture": lambda: load_dataset(FIXTURE_DIR)[0],
@@ -40,6 +41,11 @@ def _range_only_fixture() -> Graph:
 
 
 def _imported():
+    if (OPENFLIGHTS_DIR / "manifest.json").exists():
+        _BUILDERS.setdefault("openflights", lambda: load_dataset(OPENFLIGHTS_DIR)[0])
+        _LABELS.setdefault(
+            "openflights", "OpenFlights real network, routes as of June 2014 (ODbL), no fares"
+        )
     folder = os.environ.get("ROUTEX_DATA_DIR")
     if folder:
         _BUILDERS.setdefault("imported", lambda: load_dataset(folder)[0])
