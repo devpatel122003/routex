@@ -1,0 +1,6 @@
+origin,destination,fare,currency
+A,B,2,SYN
+B,D,9,SYN
+A,C,5,SYN
+C,D,2,SYN
+A,E,1,SYN
