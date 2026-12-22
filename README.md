@@ -137,8 +137,9 @@ flowchart LR
   A MapLibre layer was not built.
 - Benchmarks ran on one shared VM, up to 5,000 airports. Nothing is claimed
   beyond that.
-- Every CI step passes locally on Python 3.12.3 and 3.13.18. The first hosted
-  GitHub Actions run is what confirms the workflow itself, so there is no badge yet.
+- Every CI step passes locally on Python 3.12.3 and 3.13.18, and the hosted
+  `tests` workflow passed on the pull request. There is no badge until it has run
+  green on `main`.
 
 ## More
 

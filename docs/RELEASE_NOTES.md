@@ -21,7 +21,7 @@
   isolated workers, raw data and generated tables and charts. Full run up to
   5,000 airports included.
 - Exhaustive-oracle tests, a Playwright browser smoke test, and CI with lint,
-  format, types, tests and a benchmark smoke run (hosted run not yet verified).
+  format, types, tests and a benchmark smoke run (the hosted `tests` job passed on the pull request).
 
 ## Fixed
 - The route cache is now thread-safe. Under Flask's threaded server, a race could
