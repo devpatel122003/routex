@@ -14,3 +14,4 @@ synthetic/
 workflow-*.json
 checkpoint-*
 check.test
+runs/
