@@ -1,5 +1,7 @@
 # RouteX
 
+[![tests](https://github.com/devpatel122003/routex/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/devpatel122003/routex/actions/workflows/test.yml?query=branch%3Amain)
+
 Watch a route search change when an airport closes.
 
 RouteX compares route-search algorithms on small directed airport graphs. A greedy
@@ -138,8 +140,7 @@ flowchart LR
 - Benchmarks ran on one shared VM, up to 5,000 airports. Nothing is claimed
   beyond that.
 - Every CI step passes locally on Python 3.12.3 and 3.13.18, and the hosted
-  `tests` workflow passed on the pull request. There is no badge until it has run
-  green on `main`.
+  `tests` workflow passes on `main` (see the badge at the top).
 
 ## More
 
