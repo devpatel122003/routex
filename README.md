@@ -16,6 +16,11 @@ real airline network, checking every answer against networkx.
 closest to D, hits a dead end and never backtracks; Dijkstra finds A → B → D.
 The last scene is a typical query, not a hand-picked one.*
 
+## Compare two searches fairly
+
+Pick one connected airport pair in [the usage guide](docs/USAGE.md). Keep the graph and cost settings fixed, run Dijkstra, then switch to A* or ALT. Compare total cost before counting expanded nodes. Equal-cost routes can use different airports. Consult [the design notes](docs/DESIGN.md) for heuristic choices and [the benchmark record](BENCHMARKS.md) for broader comparisons.
+
+
 ## Why this project exists
 
 Route search looks solved, but three questions decide whether a planner is
