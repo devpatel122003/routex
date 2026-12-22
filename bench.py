@@ -236,6 +236,8 @@ def memory_worker(spec, alg, obj, n_queries, seed, out_dir):
     g, _ = build(spec)
     build_peak = tracemalloc.get_traced_memory()[1]
     queries = make_queries(g, spec, n_queries, seed)
+    g.route(*queries[0], alg, obj, range=RANGE_KM)  # first call outside the window
+    g.solve.cache_clear()
     tracemalloc.reset_peak()
     base = tracemalloc.get_traced_memory()[0]
     for s, t in queries:

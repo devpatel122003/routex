@@ -25,6 +25,8 @@ from array import array
 from collections.abc import Iterable, Mapping
 from types import MappingProxyType
 
+from . import search
+from .cache import RouteCache
 from .geo import distance, is_number, validate_point
 from .spatial import GridIndex
 
@@ -63,8 +65,6 @@ class Graph:
         cache_size: int = 512,
         cell_deg: float = 5.0,
     ):
-        from .cache import RouteCache  # local import keeps layering one-way
-
         if mode not in MODES:
             raise ValueError(f"mode must be one of {MODES}")
         self.mode = mode
@@ -165,23 +165,19 @@ class Graph:
         max_stops=None,
         trace=None,
     ):  # noqa: A002
-        from .search import route
-
-        return route(
+        return search.route(
             self, origin, destination, algorithm, objective, closed, range, max_stops, trace
         )
 
     def alternatives(
         self, origin, destination, k=3, objective="distance", closed=(), range=6000, max_stops=None
     ):  # noqa: A002
-        from .search import alternatives
-
-        return alternatives(self, origin, destination, k, objective, closed, range, max_stops)
+        return search.alternatives(
+            self, origin, destination, k, objective, closed, range, max_stops
+        )
 
     def pareto(self, origin, destination, closed=(), range=6000, max_stops=None, max_labels=20000):  # noqa: A002
-        from .search import pareto
-
-        return pareto(self, origin, destination, closed, range, max_stops, max_labels)
+        return search.pareto(self, origin, destination, closed, range, max_stops, max_labels)
 
 
 def _csr(n, rows, key):
