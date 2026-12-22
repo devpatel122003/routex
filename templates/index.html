@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RouteX · route search on synthetic airport graphs</title>
+<title>RouteX · route search on airport graphs</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 <a class="skip" href="#results">Skip to results</a>
 <header>
   <h1>RouteX</h1>
-  <p class="sub">Watch a route search change when an airport closes. <strong>All airports, legs and fares here are synthetic</strong>: no real schedules, prices or availability.</p>
+  <p class="sub">Watch a route search change when an airport closes. {% if g.mode == 'observed' %}<strong>This graph is imported data</strong>: {{ g.meta.get('source', '') }} No fares, schedules or availability.{% else %}<strong>All airports, legs and fares here are synthetic</strong>: no real schedules, prices or availability.{% endif %}</p>
 </header>
 {% if error %}
 <main id="results"><p class="error" role="alert">{{ error }}</p><p><a href="/">Reset to the teaching example</a></p></main>
@@ -28,7 +28,7 @@
     <label>From <input name="origin" id="origin" list="airports" value="{{ q.origin }}" autocomplete="off" required></label>
     <label>To <input name="destination" id="destination" list="airports" value="{{ q.destination }}" autocomplete="off" required></label>
   </div>
-  <datalist id="airports">{% for a in g.ids[:2000] %}<option value="{{ a }}">{{ g.names.get(a, a) }}</option>{% endfor %}</datalist>
+  <datalist id="airports">{% for a in g.ids[:5000] %}<option value="{{ a }}">{{ g.names.get(a, a) }}</option>{% endfor %}</datalist>
   <div class="row two">
     <label>Objective
       <select name="objective" id="objective">
