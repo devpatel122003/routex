@@ -13,7 +13,7 @@ Branch `claude/keen-bell-smuq0p`, baseline `04962d494f03d1e03a528babb94adaacc34d
 | 5 Showcase | Done (no narrated video) | `docs/demo.gif` recorded from the app by `scripts/record_demo_gif.mjs`, README five-step demo, `docs/demo.md` timed script, real screenshots, `astar_ratio.svg` and `expanded_by_query.svg` generated from raw data, `docs/ARTICLE.md` draft |
 | 6 Reproducible evidence | Done | Run directory with meta, raw gz JSONL, validation, generated tables. `.github/workflows/test.yml`: dispatch inputs, timeouts, least privilege, locked deps. The hosted `tests` job passed on PR #1 and on `main` after the merge (`492a8a9`); the README badge shows its live status |
 | Review fixes | Done | An independent review found two defects, both fixed with regression tests: a huge `range` (`10**400`) returned 500 instead of 400, and an unbounded `max_stops` let Yen run for about 12 s. `max_stops` is now 0–32, and capped searches prune dominated (airport, legs) states. The route cache is now thread-safe |
-| 7 Presentation and release gate | Done locally | README, `docs/INTERVIEW.md`, `docs/RELEASE_NOTES.md`, `docs/launch/`. Fresh clone verified with lint, format, mypy, 209 tests, bench smoke, demo smoke and 16/16 browser checks |
+| 7 Presentation and release gate | Done locally | README, `docs/INTERVIEW.md`, `docs/RELEASE_NOTES.md`, `docs/launch/`. Fresh clone verified with lint, format, mypy, 217 tests, bench smoke, the OpenFlights download and import, and 16/16 browser checks |
 
 ## Known gaps and next exact actions
 
