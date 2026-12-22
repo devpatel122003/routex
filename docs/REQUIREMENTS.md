@@ -27,7 +27,7 @@ schedules, prices or availability.
 |---|---|
 | BFS for fewest legs. Dijkstra for distance or fare. A\* for distance (great-circle heuristic) and fare (proven fare-per-km floor, else zero) | `tests/test_algorithms.py` exhaustive oracle, 40 seeded graphs |
 | Greedy baseline: closest unvisited neighbour to the destination, deterministic ties, explicit dead end | `test_greedy_only_returns_feasible_paths`, `test_routes.py` |
-| Stop caps use (airport, legs) states | `test_longer_cheap_path_and_stop_cap` |
+| Stop caps use (airport, legs) states; `max_stops` is 0–32 or null | `test_longer_cheap_path_and_stop_cap`, `test_invalid_constraints` |
 | Bidirectional Dijkstra for unconstrained requests, falling back to the reference solver under a stop cap | `test_bidirectional_falls_back_with_stop_cap`, oracle tests |
 | Yen's k loopless alternatives (k ≤ 10, deduplicated) and a capped (fare, legs) Pareto search that labels truncation | `test_yen_matches_k_smallest_simple_paths`, `test_pareto_*` |
 | Unknown airports (404) are distinguished from infeasible routes (empty itinerary plus an explanation) | `tests/test_api_viz.py` |

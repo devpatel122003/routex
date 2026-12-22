@@ -30,6 +30,7 @@ ALGORITHMS = ("greedy", "dijkstra", "astar", "bfs", "bidijkstra")
 OBJECTIVES = ("distance", "fare", "legs")
 MAX_CLOSED = 256
 MAX_K = 10
+MAX_STOPS = 32  # bounds the (airport, legs) state space that Yen multiplies by k
 REJECT_KEEP = 500
 INF = math.inf
 
@@ -45,8 +46,8 @@ def _check(graph, origin, destination, algorithm, objective, closed, rng, max_st
     if not is_number(rng) or rng < 0:
         raise ValueError("range must be a finite non-negative number of km")
     if max_stops is not None:
-        if type(max_stops) is not int or max_stops < 0:
-            raise ValueError("max_stops must be a non-negative integer or null")
+        if type(max_stops) is not int or not 0 <= max_stops <= MAX_STOPS:
+            raise ValueError(f"max_stops must be an integer from 0 to {MAX_STOPS}, or null")
         max_stops = min(max_stops, len(graph.ids))
     if not isinstance(origin, str) or not isinstance(destination, str):
         raise ValueError("origin and destination must be airport id strings")
@@ -221,6 +222,10 @@ def _reference(graph, s, t, alg, obj, closed, r, cap, trace):
     prev: dict = {start: None}
     acc = {start: (0.0, 0.0)}  # (km, fare) along the stored predecessor chain
     settled = set()
+    # Dominance under a stop cap: states pop in non-decreasing cost (or legs, for
+    # BFS), so a later state at the same airport using at least as many legs can
+    # never lead anywhere an earlier one could not. Skip it.
+    fewest_legs: dict[int, int] = {}
     fifo = alg == "bfs"
     frontier: deque | list = deque([(0.0, 0.0, s, 0)]) if fifo else [(0.0, 0.0, s, 0)]
     pop = frontier.popleft if fifo else lambda: heapq.heappop(frontier)  # type: ignore[union-attr,arg-type]
@@ -229,6 +234,10 @@ def _reference(graph, s, t, alg, obj, closed, r, cap, trace):
         state = (i, legs if staged else 0)
         if state in settled or g > best[state]:
             continue
+        if staged:
+            if fewest_legs.get(i, INF) <= legs:
+                continue
+            fewest_legs[i] = legs
         settled.add(state)
         expanded += 1
         if trace is not None:
@@ -418,11 +427,16 @@ def _shortest(graph, s, t, weight, blocked, banned, r, max_legs):
     prev: dict = {start: None}
     heap = [(0.0, s, 0)]
     settled = set()
+    fewest_legs: dict[int, int] = {}
     while heap:
         g, i, legs = heapq.heappop(heap)
         st = (i, legs if staged else 0)
         if st in settled:
             continue
+        if staged:  # same dominance rule as _reference
+            if fewest_legs.get(i, INF) <= legs:
+                continue
+            fewest_legs[i] = legs
         settled.add(st)
         if i == t:
             nodes, k = [], st

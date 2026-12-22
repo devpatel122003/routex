@@ -93,7 +93,7 @@ That returns `"cost": 7` via C. Add `"closed":["C"]` and you get 11 via B.
 
 | Endpoint | Purpose |
 |---|---|
-| `POST /v1/route` | `origin`, `destination`, `algorithm` (greedy, dijkstra, astar, bfs, bidijkstra), `objective` (distance, fare, legs), `closed`, `range` (km, default 6000), `max_stops`, optional `graph`; `range_only: true` keeps the v1 meaning |
+| `POST /v1/route` | `origin`, `destination`, `algorithm` (greedy, dijkstra, astar, bfs, bidijkstra), `objective` (distance, fare, legs), `closed`, `range` (km, default 6000), `max_stops` (0–32 intermediate airports, or null), optional `graph`; `range_only: true` keeps the v1 meaning |
 | `POST /v1/trace` | Same body as `/v1/route`; returns the result plus the first batch of search events |
 | `GET /v1/trace/<id>?offset=&limit=` | Further trace batches |
 | `POST /v1/alternatives` | Yen's k loopless shortest paths (`k` ≤ 10) |
