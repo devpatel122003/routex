@@ -22,6 +22,5 @@ Branch `claude/keen-bell-smuq0p`, baseline `04962d494f03d1e03a528babb94adaacc34d
    them with workflow_dispatch if you want hosted evidence for those too.
 2. Optional MapLibre layer: add only with a self-hosted style. No paid tiles.
 3. Record the 75-second video following `docs/demo.md`.
-4. Confirm how RouteX relates to the 2023 FlightRoute project before using the resume bullets.
-5. Other portfolio repos (AgentForge, RelayQ, FlashKV, RecallDB, VisionEdge) and the
+4. Other portfolio repos (AgentForge, RelayQ, FlashKV, RecallDB, VisionEdge) and the
    portfolio site were not started. This session had access to `routex` only.

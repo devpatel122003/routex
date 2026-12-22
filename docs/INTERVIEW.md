@@ -122,7 +122,6 @@ These are drafts for Dev to check. Each claim maps to a file in this repo.
   airports. Also measured where it hurts: unreachable pairs, where the heuristic
   adds per-step cost with nothing to prune.
 
-Open question for Dev before using these: the CV lists a 2023 **FlightRoute**
-project (the basis of the IJIMS paper). This repository's history starts with
-the RouteX commits. Confirm whether RouteX is a new project or a continuation of
-FlightRoute before presenting the two together.
+RouteX is a separate project from the 2023 **FlightRoute** project (the basis of
+the IJIMS paper), confirmed by Dev on 2026-12-22. List them as two projects and
+don't cite the IJIMS paper as RouteX's background.

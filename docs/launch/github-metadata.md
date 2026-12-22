@@ -13,4 +13,3 @@ solvers checked against an oracle, closures, and replayable A\*/Dijkstra traces.
 - Hosted CI has run green on the default branch. Only then add a badge.
 - README links resolve on GitHub (`benchmarks/runs/...`, `docs/...`).
 - Release notes match the tag, and the tag points at the merged commit.
-- Whether RouteX relates to the 2023 FlightRoute project (see docs/INTERVIEW.md).
