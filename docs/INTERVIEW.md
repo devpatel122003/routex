@@ -3,7 +3,7 @@
 What this is: a **local prototype** with **synthetic data**. It has never been
 deployed or load-tested with concurrent users, and it has no real flight data.
 Every number below comes from
-`benchmarks/runs/2026-12-22-full-63e82fd/` (one shared VM, single process),
+`benchmarks/runs/2026-12-22-full-ebe6730/` (one shared VM, single process),
 unless it is marked as an estimate.
 
 ## 30-second pitch
@@ -42,34 +42,48 @@ of 14–33% of Dijkstra's airports, depending on distance band and graph size.
 ## Bottleneck analysis (measured)
 
 - Search effort dominates. At 5,000 airports, cold Dijkstra on distance has a p50
-  of 6,901.4 µs and expands 2,480 airports on average. A\* has a p50 of
-  1,516.1 µs and expands 491.6. A warm cache hit has a p50 of 75.2 µs, which is
+  of 6,852.7 µs and expands 2,480 airports on average. A\* has a p50 of
+  1,482.0 µs and expands 491.6; ALT has a p50 of 935.4 µs and expands 239.1. A
+  warm cache hit has a p50 of 73.7 µs, which is
   mostly Python overhead to validate and copy the result.
-- A\*'s tail is the weak spot. Its cold p99 at 5,000 airports is 12,428.1 µs
-  against a 1,516.1 µs median. Unreachable pairs make it explore the whole
+- A\*'s tail is the weak spot. Its cold p99 at 5,000 airports is 11,359.4 µs
+  against a 1,482.0 µs median (ALT: 9,163.5 µs against 935.4 µs). Unreachable pairs make it explore the whole
   component while paying a haversine call per relaxation.
-- Tracing costs 1.37–1.59× at 5,000 airports. That is why traced runs are
+- Tracing costs 1.45–1.55× at 5,000 airports. That is why traced runs are
   separate and never cached.
-- Graph build is 290.83 ms for 5,000 airports. Peak traced memory during build
+- Graph build is 293.00 ms for 5,000 airports, and ALT's landmark tables take another
+  87.7–91.7 ms and 625 KiB per objective, once. Peak traced memory during build
   is about 15.5 MB, and the process RSS during the memory runs was about 58 MB.
 
-## Costs at 10× load (estimates, not measured)
+## Serving under load (measured) and what 10× would take
 
-The current shape is one Flask process doing CPU-bound Python search, with a
-per-process cache. At the 5,000-airport cold Dijkstra p50, one core can do on the
-order of 145 cold queries per second (1 / 6.9 ms). That figure is arithmetic from
-the measured median, not a load test. At 10× the request rate:
+`scripts/loadtest.py` ran gunicorn sync workers on the 1,000-airport graph, cold
+Dijkstra queries over random pairs (nearly every request a cache miss) and a hot
+mix of 20 repeated pairs (nearly every request a cache hit). Four closed-loop
+clients, 15 s per setting, same 4-CPU VM for clients and server
+([table](../BENCHMARKS.md#serving-under-load-gunicorn)):
 
-- Run several worker processes (for example gunicorn, one per core). Each worker
-  holds its own snapshot, about 15 MB at 5,000 airports, and its own cache, so
-  memory grows linearly with workers and hit rates fall.
-- A shared cache (Redis) only pays off if repeated queries are common. The
-  benchmark cannot say whether they are, because real query logs don't exist.
-- The bigger lever is algorithmic: A\* or bidirectional search for distance cuts
-  expansions about 1.7× (bidirectional) to 5× (A\*) at 5,000 airports in these runs. Contraction hierarchies or a C++ core would come
-  next, and only after measuring a real bottleneck.
-- Traces should be capped per request (they already are, at 50,000 events) and
-  rate-limited, because a traced run costs up to 1.6× an untraced one.
+- Cold: 476 req/s with 1 worker, 967 with 2, 1,783 with 4 (p99 12.69, 6.76 and
+  4.20 ms). Throughput scales with workers because search is CPU-bound Python and
+  each worker is a separate process. The 4-worker number is held back by the
+  four client processes sharing those CPUs.
+- Hot: 1,459, 3,144 and 5,005 req/s. A cache hit is about 3× cheaper than a
+  search here, so the cache matters more than any single algorithm choice, but
+  only for repeated queries.
+- No non-200 responses in any setting.
+
+At 10× today's measured single-worker load (about 4,800 cold req/s):
+
+- More workers or machines. Each worker holds its own graph snapshot (about
+  15 MB at 5,000 airports) and its own cache, so memory grows per worker and hot
+  pairs must warm every worker's cache separately.
+- A shared cache (Redis) would make every worker hot at once, but only pays off if
+  real traffic repeats queries. There are no real query logs to show that.
+- Algorithmic savings already measured: ALT cut cold p50 at 5,000 airports from
+  6,852.7 µs (Dijkstra) to 935.4 µs on distance and from 6,866.6 to 1,112.4 µs on
+  fare. Using ALT by default would be the cheapest next step.
+- Traces stay capped (50,000 events) and should be rate-limited: a traced run
+  costs 1.45–1.55× an untraced one at 5,000 airports.
 
 ## Five hard questions
 
@@ -111,6 +125,15 @@ airports), so A\*'s p99 matched Dijkstra's. Why A\* saved more on this network
 was not separately tested, so don't claim a cause. Still missing from the model:
 fares (OpenFlights has none) and schedules (connections need time windows).
 
+**6. Why does ALT help so much more on fares than plain A\*?** A\*'s fare bound
+is `rho × great-circle km`, where `rho` is the cheapest fare per km on any leg, so
+one cheap leg makes it weak everywhere: at 5,000 airports A\* still expanded a
+median 0.31× of Dijkstra's airports on fares. ALT's landmark bounds come from
+real fare distances to and from 8 airports, so they don't depend on the cheapest
+leg: 0.05×. The cost is 87.7–91.7 ms and 625 KiB per objective, once per graph.
+Closures don't invalidate the tables, because removing legs only makes real
+distances longer, so the lower bounds stay valid.
+
 ## Two resume bullets (only what the repo supports)
 
 These are drafts for Dev to check. Each claim maps to a file in this repo.
@@ -126,6 +149,10 @@ These are drafts for Dev to check. Each claim maps to a file in this repo.
   expanding a median 14–33% of Dijkstra's airports on the seeded graphs and
   7–10% on the real one. Also measured where it hurts: unreachable pairs, where
   it explores everything and adds per-step cost.
+- Optional third bullet, for algorithm-heavy roles: Added landmark-based A\*
+  (ALT), whose lower bounds come from precomputed distances to 8 landmark
+  airports; on fares it expanded a median 5% of Dijkstra's airports where plain
+  A\* needed 31%, with every route checked against a networkx oracle.
 
 RouteX is a separate project from the 2023 **FlightRoute** project (the basis of
 the IJIMS paper), confirmed by Dev on 2026-12-22. List them as two projects and

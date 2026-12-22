@@ -25,6 +25,11 @@
     "detail": "mismatched queries: []"
   },
   {
+    "check": "fixture: alt/distance matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
     "check": "fixture: bidijkstra/distance matches the oracle",
     "pass": true,
     "detail": "mismatched queries: []"
@@ -36,6 +41,11 @@
   },
   {
     "check": "fixture: astar/fare matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "fixture: alt/fare matches the oracle",
     "pass": true,
     "detail": "mismatched queries: []"
   },
@@ -85,6 +95,11 @@
     "detail": "mismatched queries: []"
   },
   {
+    "check": "100: alt/distance matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
     "check": "100: bidijkstra/distance matches the oracle",
     "pass": true,
     "detail": "mismatched queries: []"
@@ -96,6 +111,11 @@
   },
   {
     "check": "100: astar/fare matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "100: alt/fare matches the oracle",
     "pass": true,
     "detail": "mismatched queries: []"
   },
@@ -145,6 +165,11 @@
     "detail": "mismatched queries: []"
   },
   {
+    "check": "1000: alt/distance matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
     "check": "1000: bidijkstra/distance matches the oracle",
     "pass": true,
     "detail": "mismatched queries: []"
@@ -156,6 +181,11 @@
   },
   {
     "check": "1000: astar/fare matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "1000: alt/fare matches the oracle",
     "pass": true,
     "detail": "mismatched queries: []"
   },
@@ -205,6 +235,11 @@
     "detail": "mismatched queries: []"
   },
   {
+    "check": "5000: alt/distance matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
     "check": "5000: bidijkstra/distance matches the oracle",
     "pass": true,
     "detail": "mismatched queries: []"
@@ -216,6 +251,11 @@
   },
   {
     "check": "5000: astar/fare matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "5000: alt/fare matches the oracle",
     "pass": true,
     "detail": "mismatched queries: []"
   },

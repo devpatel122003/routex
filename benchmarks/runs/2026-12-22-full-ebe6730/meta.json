@@ -1,6 +1,6 @@
 {
-  "started_utc": "2026-12-22T02:17:59+00:00",
-  "command": "python bench.py --profile full --out ../full2",
+  "started_utc": "2026-12-22T03:20:27+00:00",
+  "command": "python bench.py --profile full --out /tmp/claude-0/s/942099014810/scratchpad/full3",
   "profile": "full",
   "seed": 7,
   "sizes": [
@@ -22,9 +22,11 @@
     "greedy/distance",
     "dijkstra/distance",
     "astar/distance",
+    "alt/distance",
     "bidijkstra/distance",
     "dijkstra/fare",
     "astar/fare",
+    "alt/fare",
     "bidijkstra/fare",
     "bfs/legs"
   ],
@@ -43,7 +45,7 @@
     "rel": 1e-09,
     "abs": 1e-06
   },
-  "revision": "63e82fd02126734746e267968f3487826bb95dc7",
+  "revision": "ebe67309b7e2514cf02df319eceb31cb2cf76297",
   "dirty": false,
   "dirty_files": [],
   "hardware": {
@@ -69,17 +71,17 @@
     {
       "kind": "timing",
       "g": "100",
-      "seconds": 7.2
+      "seconds": 8.4
     },
     {
       "kind": "timing",
       "g": "1000",
-      "seconds": 64.6
+      "seconds": 70.4
     },
     {
       "kind": "timing",
       "g": "5000",
-      "seconds": 336.3
+      "seconds": 354.3
     }
   ],
   "failures": [],
@@ -90,13 +92,33 @@
       "mode": "synthetic_fare",
       "airports": 5,
       "legs": 5,
-      "build_ms": 0.162264,
+      "build_ms": 0.199599,
       "queries": 20,
       "distinct_pairs": 20,
       "band_cuts_km": [
         471.7,
         555.8
       ],
+      "solvers": [
+        "greedy/distance",
+        "dijkstra/distance",
+        "astar/distance",
+        "alt/distance",
+        "bidijkstra/distance",
+        "dijkstra/fare",
+        "astar/fare",
+        "alt/fare",
+        "bidijkstra/fare",
+        "bfs/legs"
+      ],
+      "landmark_ms": {
+        "distance": 0.040648,
+        "fare": 0.052182
+      },
+      "landmark_bytes": {
+        "distance": 160,
+        "fare": 160
+      },
       "meta": {
         "name": "fixture",
         "source": "Hand-written teaching graph in this repository. Airports and legs are fictional.",
@@ -110,13 +132,33 @@
       "mode": "synthetic_fare",
       "airports": 100,
       "legs": 400,
-      "build_ms": 5.00911,
+      "build_ms": 5.068035,
       "queries": 1000,
       "distinct_pairs": 1000,
       "band_cuts_km": [
         8041.9,
         12356.5
       ],
+      "solvers": [
+        "greedy/distance",
+        "dijkstra/distance",
+        "astar/distance",
+        "alt/distance",
+        "bidijkstra/distance",
+        "dijkstra/fare",
+        "astar/fare",
+        "alt/fare",
+        "bidijkstra/fare",
+        "bfs/legs"
+      ],
+      "landmark_ms": {
+        "distance": 1.68131,
+        "fare": 1.709316
+      },
+      "landmark_bytes": {
+        "distance": 12800,
+        "fare": 12800
+      },
       "meta": {
         "name": "synthetic-100",
         "seed": 7,
@@ -133,13 +175,33 @@
       "mode": "synthetic_fare",
       "airports": 1000,
       "legs": 3999,
-      "build_ms": 56.457882,
+      "build_ms": 62.579787,
       "queries": 1000,
       "distinct_pairs": 1000,
       "band_cuts_km": [
         7945.8,
         12257.1
       ],
+      "solvers": [
+        "greedy/distance",
+        "dijkstra/distance",
+        "astar/distance",
+        "alt/distance",
+        "bidijkstra/distance",
+        "dijkstra/fare",
+        "astar/fare",
+        "alt/fare",
+        "bidijkstra/fare",
+        "bfs/legs"
+      ],
+      "landmark_ms": {
+        "distance": 17.735183,
+        "fare": 17.991093
+      },
+      "landmark_bytes": {
+        "distance": 128000,
+        "fare": 128000
+      },
       "meta": {
         "name": "synthetic-1000",
         "seed": 7,
@@ -156,13 +218,33 @@
       "mode": "synthetic_fare",
       "airports": 5000,
       "legs": 19988,
-      "build_ms": 290.834262,
+      "build_ms": 292.998746,
       "queries": 1000,
       "distinct_pairs": 1000,
       "band_cuts_km": [
         7958.7,
         12194.0
       ],
+      "solvers": [
+        "greedy/distance",
+        "dijkstra/distance",
+        "astar/distance",
+        "alt/distance",
+        "bidijkstra/distance",
+        "dijkstra/fare",
+        "astar/fare",
+        "alt/fare",
+        "bidijkstra/fare",
+        "bfs/legs"
+      ],
+      "landmark_ms": {
+        "distance": 91.725952,
+        "fare": 87.653008
+      },
+      "landmark_bytes": {
+        "distance": 640000,
+        "fare": 640000
+      },
       "meta": {
         "name": "synthetic-5000",
         "seed": 7,
@@ -174,5 +256,5 @@
       }
     }
   ],
-  "finished_utc": "2026-12-22T02:26:37+00:00"
+  "finished_utc": "2026-12-22T03:29:48+00:00"
 }

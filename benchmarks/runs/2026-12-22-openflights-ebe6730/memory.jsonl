@@ -1,0 +1,6 @@
+{"g": "openflights", "solver": "alt/distance", "queries": 200, "build_peak_bytes": 24869142, "query_peak_bytes_above_graph": 1423920, "ru_maxrss_kb": 79508}
+{"g": "openflights", "solver": "astar/distance", "queries": 200, "build_peak_bytes": 24869254, "query_peak_bytes_above_graph": 1433488, "ru_maxrss_kb": 79340}
+{"g": "openflights", "solver": "bfs/legs", "queries": 200, "build_peak_bytes": 24869233, "query_peak_bytes_above_graph": 1338208, "ru_maxrss_kb": 79468}
+{"g": "openflights", "solver": "bidijkstra/distance", "queries": 200, "build_peak_bytes": 24869268, "query_peak_bytes_above_graph": 972272, "ru_maxrss_kb": 79352}
+{"g": "openflights", "solver": "dijkstra/distance", "queries": 200, "build_peak_bytes": 24869106, "query_peak_bytes_above_graph": 1368904, "ru_maxrss_kb": 79616}
+{"g": "openflights", "solver": "greedy/distance", "queries": 200, "build_peak_bytes": 24869317, "query_peak_bytes_above_graph": 34632, "ru_maxrss_kb": 79500}

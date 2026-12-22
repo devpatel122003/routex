@@ -25,11 +25,23 @@
   verifies their SHA-256, and converts direct routes to a dataset under
   `data/openflights/` (not committed). The app lists it as a graph, and
   `bench.py --profile openflights` benchmarks it; that run is included.
+- ALT search (`algorithm: "alt"`): A\* with landmark lower bounds, on distance
+  and fare, in the API, the page and the benchmark. Landmark tables are built
+  once per graph and objective; closures, range and stop caps keep them valid.
+- `scripts/loadtest.py`: closed-loop load test of `/v1/route` under gunicorn
+  (1, 2 and 4 workers, cache-miss and cache-hit mixes); results in
+  `benchmarks/load/`.
+- `Dockerfile` (gunicorn, non-root, health check). CI builds it and checks a
+  route through it, and the browser smoke test now runs on every push and pull
+  request.
 - `docs/demo.gif`, recorded from the running app by `scripts/record_demo_gif.mjs`.
 - Exhaustive-oracle tests, a Playwright browser smoke test, and CI with lint,
   format, types, tests and a benchmark smoke run (the hosted `tests` job passed on the pull request).
 
 ## Fixed
+- The page read `graph.simulated`, but the API sends `simulated_legs`, so
+  range-only legs were drawn solid instead of dashed and the fare panel never
+  said they have no fares. A browser check now covers it.
 - The route cache is now thread-safe. Under Flask's threaded server, a race could
   have surfaced as a spurious 404 "unknown airport".
 - A huge integer `range` (for example 10^400) made every POST endpoint return
