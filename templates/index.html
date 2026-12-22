@@ -53,7 +53,7 @@
     </label>
   </div>
   <div class="row">
-    <label for="range">Range per leg: <output id="range-out" for="range">{{ q.range|round|int }}</output> km</label>
+    <label for="range" class="range-label">Range per leg: <output id="range-out" for="range">{{ q.range|round|int }}</output> km</label>
     <input type="range" name="range" id="range" min="0" max="20000" step="100" value="{{ q.range|round|int }}">
   </div>
   <fieldset class="row" id="closures">
@@ -94,6 +94,7 @@
   </div>
   <ul class="legend" aria-label="Map legend">
     <li><span class="sw route"></span>Chosen route (solid blue)</li>
+    <li><span class="sw tried"></span>Leg the search tried (dash-dot light blue)</li>
     <li><span class="sw reject"></span>Rejected leg (dotted vermillion)</li>
     <li><span class="sw visited"></span>Airport the search expanded (orange ring)</li>
     <li><span class="sw closed">×</span>Closed airport</li>

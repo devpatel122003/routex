@@ -187,12 +187,17 @@ def ratio_chart(bands, path: Path, graphs):
     pw, ph = W - L - R, H - T - B
     groups = ["short", "medium", "long"]
     graphs = [g for g in graphs if any(b["graph"] == g for b in bands)]
+    shown = [b["ratio_median"] for b in bands if b["graph"] in graphs]
+    title = (
+        f"A* expanded {min(shown):.2f}–{max(shown):.2f}× of Dijkstra's airports (median), "
+        "same route lengths"
+    )
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" font-family="system-ui,sans-serif" role="img" aria-labelledby="t d">',
         '<title id="t">A* expansions relative to Dijkstra</title>',
         '<desc id="d">Median ratio of airports expanded by A* to airports expanded by Dijkstra on the same distance query, by great-circle distance band and graph size. Lower means A* explored fewer airports. Route distances were identical in every query.</desc>',
         f'<rect width="{W}" height="{H}" fill="#ffffff"/>',
-        f'<text x="{L}" y="22" font-size="15" font-weight="600" fill="{INK}">A* explores a shrinking share of what Dijkstra explores as queries get longer</text>',
+        f'<text x="{L}" y="22" font-size="15" font-weight="600" fill="{INK}">{escape(title)}</text>',
         f'<text x="{L}" y="40" font-size="12" fill="{MUTED}">Median of (A* airports expanded / Dijkstra airports expanded) per query; 1.0 = no saving. Reachable queries only.</text>',
     ]
     for t in _axis_ticks(0, 1.0):
@@ -400,6 +405,47 @@ def markdown(run: Path, meta, rows, bands, checks, rel: str):
     return "\n".join(lines) + "\n"
 
 
+def headline(meta, rows, bands, checks, rel):
+    """Short README block: every number here comes from the run files."""
+    by = {(r["graph"], r["solver"]): r for r in rows}
+    out = []
+    fx = by.get(("fixture", "greedy/distance"))
+    if fx:
+        out.append(
+            f"- On the 5-airport teaching graph, all {fx['queries']} ordered pairs: "
+            f"{fx['feasible']} are connected; greedy reaches {fx['solved_among_feasible']} of them."
+        )
+    largest = max((g for g in meta["graphs"] if g != "fixture"), key=int, default=None)
+    if largest:
+        gr = by[(largest, "greedy/distance")]
+        out.append(
+            f"- {int(largest):,}-airport seeded graph, {gr['queries']:,} queries: greedy reaches "
+            f"{gr['solved_among_feasible']:,} of {gr['feasible']:,} connected pairs; where it does arrive, "
+            f"its median route is {_n(gr.get('excess_pct_median'))}% longer than the shortest."
+        )
+        long = next((b for b in bands if b["graph"] == largest and b["band"] == "long"), None)
+        short = next((b for b in bands if b["graph"] == largest and b["band"] == "short"), None)
+        if long and short:
+            out.append(
+                f"- Same graph: A* expands a median {long['ratio_median']:.2f}× of Dijkstra's airports on the "
+                f"longest third of queries and {short['ratio_median']:.2f}× on the shortest third, with identical "
+                f"route distance in {long['same_distance'] + short['same_distance']:,} of "
+                f"{long['n'] + short['n']:,} of those queries."
+            )
+    exact = [r for r in rows if not r["solver"].startswith("greedy")]
+    total = sum(r["queries"] for r in exact)
+    out.append(
+        f"- Exact solvers were checked against an independent networkx oracle: "
+        f"{sum(c['pass'] for c in checks)}/{len(checks)} validation checks passed "
+        f"over {total:,} solver-query pairs."
+    )
+    out.append(
+        f"\nRun `{Path(rel).name}`, revision `{(meta['revision'] or '?')[:12]}`, "
+        f"{meta['hardware']['cpu']}. [Full tables](BENCHMARKS.md) · [raw data]({rel}).\n"
+    )
+    return "\n".join(out) + "\n"
+
+
 def replace_block(path: Path, text: str):
     start, end = "<!-- bench:start -->", "<!-- bench:end -->"
     body = path.read_text()
@@ -436,6 +482,7 @@ def main():
     (run / "report.md").write_text(md)
     if a.update_docs:
         replace_block(ROOT / "BENCHMARKS.md", md)
+        replace_block(ROOT / "README.md", headline(meta, rows, bands, checks, rel))
     print(md)
     return 0 if all(c["pass"] for c in checks) else 1
 

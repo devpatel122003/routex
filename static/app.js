@@ -88,7 +88,7 @@
     container.textContent = "";
     const proj = projection(graph.airports.map((a) => [a[1], a[2]]));
     const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": title });
-    const legLayer = el("g", {}, svg), routeLayer = el("g", {}, svg), nodeLayer = el("g", {}, svg);
+    const legLayer = el("g", {}, svg), nodeLayer = el("g", {}, svg), routeLayer = el("g", {}, svg);
     const legs = new Map(), nodes = new Map();
     const addLeg = (a, b, layer = legLayer) => {
       const key = `${a}>${b}`;
@@ -100,6 +100,7 @@
     };
     if (graph.legs.length <= 8000) graph.legs.forEach(([a, b]) => addLeg(a, b));
     const small = graph.airports.length <= 60;
+    if (!small) svg.classList.add("dense");
     const closed = new Set(q.closed);
     for (const [id, lat, lon] of graph.airports) {
       const [x, y] = proj.xy([lat, lon]);
@@ -129,7 +130,7 @@
             el("line", { x1, y1, x2, y2, class: `leg route${graph.simulated ? " sim" : ""}` }, routeLayer));
         }
         ids.forEach((id) => nodes.get(id)?.classList.add("onroute"));
-        if (!small) ids.forEach((id) => {
+        if (!small) [ids[0], ids[ids.length - 1]].forEach((id) => {
           const [x, y] = proj.xy(graph.byId.get(id));
           el("text", { x: x + 6, y: y - 6, class: "lbl" }, routeLayer).textContent = id;
         });
