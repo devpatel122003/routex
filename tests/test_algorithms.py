@@ -12,9 +12,11 @@ from .conftest import make, random_case
 EXACT = [
     ("dijkstra", "distance"),
     ("astar", "distance"),
+    ("alt", "distance"),
     ("bidijkstra", "distance"),
     ("dijkstra", "fare"),
     ("astar", "fare"),
+    ("alt", "fare"),
     ("bidijkstra", "fare"),
     ("bfs", "legs"),
 ]
@@ -194,7 +196,7 @@ def test_zero_cost_cycles_terminate_and_stay_loopless():
         ("C", "D", 0),
     ]
     g = make(pts, edges)
-    for alg in ("dijkstra", "astar", "bidijkstra"):
+    for alg in ("dijkstra", "astar", "alt", "bidijkstra"):
         assert g.route("A", "D", alg, "fare", max_stops=0)["itinerary"] == ()  # no direct leg
         for cap in (None, 1, 3):
             r = g.route("A", "D", alg, "fare", max_stops=cap)
@@ -276,3 +278,55 @@ def test_range_only_mode_uses_spatial_lookup_not_stored_pairs():
     assert g.route("A", "C", objective="fare")["itinerary"] == ()
     with pytest.raises(ValueError):
         Graph(P, [("A", "B", None)], mode="range_only")
+
+
+def test_landmark_bounds_never_overestimate():
+    from routex.landmarks import Landmarks
+
+    for seed in range(15):
+        points, edges = random_case(seed, p=0.35)
+        g = make(points, edges)
+        for obj in ("distance", "fare"):
+            lm = Landmarks(g, obj, k=3)
+            for t in points:
+                h = lm.bound(g.index[t])
+                for v in points:
+                    want = oracle.best(points, edges, v, t, obj)
+                    got = h(g.index[v])
+                    if want is None:
+                        continue  # any bound is admissible when v cannot reach t
+                    assert got <= want + 1e-9, (seed, obj, v, t)
+
+
+def test_alt_expands_no_more_than_astar_and_prunes_dead_ends():
+    from routex.synth import synthetic_graph
+
+    g = synthetic_graph(300, seed=3)
+    rng = random.Random(9)
+    totals = {"astar": 0, "alt": 0}
+    for _ in range(40):
+        s, t = rng.sample(g.ids, 2)
+        for obj in ("distance", "fare"):
+            a, b = g.route(s, t, "astar", obj), g.route(s, t, "alt", obj)
+            assert bool(a["itinerary"]) == bool(b["itinerary"])
+            key = "distance" if obj == "distance" else "cost"
+            if a["itinerary"]:
+                assert b[key] == pytest.approx(a[key], rel=1e-12)
+            totals["astar"] += a["expanded"]
+            totals["alt"] += b["expanded"]
+    assert totals["alt"] < totals["astar"]
+    # A leads only into the E-F loop, which never reaches the C-D pair. D can
+    # reach landmark C and E cannot, so ALT proves E hopeless and never opens it.
+    pts = {"A": (0, 0), "E": (1, 0), "F": (2, 0), "C": (0, 5), "D": (0, 6)}
+    legs = [("A", "E", 1), ("E", "F", 1), ("F", "E", 1), ("C", "D", 1), ("D", "C", 1)]
+    g2 = make(pts, legs)
+    assert g2.route("A", "D", "dijkstra")["expanded"] == 3
+    r = g2.route("A", "D", "alt")
+    assert r["itinerary"] == () and r["expanded"] == 1
+
+
+def test_alt_is_refused_on_range_only_graphs():
+    from routex.registry import get
+
+    with pytest.raises(ValueError, match="stored legs"):
+        get("fixture-range").route("A", "D", "alt")

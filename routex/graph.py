@@ -21,6 +21,7 @@ import hashlib
 import json
 import math
 import re
+import threading
 from array import array
 from collections.abc import Iterable, Mapping
 from types import MappingProxyType
@@ -28,6 +29,7 @@ from types import MappingProxyType
 from . import search
 from .cache import RouteCache
 from .geo import distance, is_number, validate_point
+from .landmarks import Landmarks
 from .spatial import GridIndex
 
 MODES = ("observed", "synthetic_fare", "range_only")
@@ -110,6 +112,17 @@ class Graph:
         self.grid = GridIndex(self.coords, cell_deg) if mode == "range_only" else None
         self.version = version or self.content_hash()
         self.solve = RouteCache(cache_size)  # name kept: v1 callers use solve.cache_clear()
+        self._landmarks: dict[str, Landmarks] = {}
+        self._landmark_lock = threading.Lock()
+
+    def landmarks(self, objective: str) -> Landmarks:
+        """ALT landmark distances for this snapshot, computed once on first use."""
+        if self.simulated:
+            raise ValueError("alt needs stored legs; range-only graphs have none")
+        with self._landmark_lock:
+            if objective not in self._landmarks:
+                self._landmarks[objective] = Landmarks(self, objective)
+            return self._landmarks[objective]
 
     # -- adjacency -------------------------------------------------------
     def out_edges(self, i: int, radius: float = math.inf):

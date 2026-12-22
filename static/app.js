@@ -16,7 +16,8 @@
   const compatible = (alg, obj) =>
     (alg === "bfs") === (obj === "legs") &&
     !(alg === "greedy" && obj !== "distance") &&
-    !(alg === "bidijkstra" && obj === "legs");
+    !(alg === "bidijkstra" && obj === "legs") &&
+    !(alg === "alt" && (obj === "legs" || (graph && graph.simulated)));
 
   function readForm() {
     const f = $("query");
@@ -182,9 +183,11 @@
   async function loadGraph(name) {
     if (graph && graph.name === name) return graph;
     const g = await api(`/v1/graphs/${encodeURIComponent(name)}`);
+    g.simulated = Boolean(g.simulated_legs); // the API's name; the rest of this file says simulated
     g.byId = new Map(g.airports.map((a) => [a[0], [a[1], a[2]]]));
     g.legKm = new Map(g.legs.map(([a, b, km, f]) => [`${a}>${b}`, { km, f }]));
     graph = g;
+    syncOptions(); // some algorithms depend on the graph (ALT needs stored legs)
     return g;
   }
 
