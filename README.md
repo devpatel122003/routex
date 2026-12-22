@@ -20,7 +20,6 @@ The last scene is a typical query, not a hand-picked one.*
 
 Pick one connected airport pair in [the usage guide](docs/USAGE.md). Keep the graph and cost settings fixed, run Dijkstra, then switch to A* or ALT. Compare total cost before counting expanded nodes. Equal-cost routes can use different airports. Consult [the design notes](docs/DESIGN.md) for heuristic choices and [the benchmark record](BENCHMARKS.md) for broader comparisons.
 
-
 ## Why this project exists
 
 Route search looks solved, but three questions decide whether a planner is
@@ -73,6 +72,21 @@ Open http://127.0.0.1:5000, pick `greedy` and press *Find route*, then switch to
 ```bash
 docker build -t routex . && docker run --rm -p 8000:8000 routex
 ```
+
+## Read a route trace
+
+A route query combines a graph, two airports and an objective. Changes to the constraints can change which edges are usable before the search strategy even enters the comparison.
+
+| Question | Relevant code |
+| --- | --- |
+| Why is an airport or connection missing? | [Ingestion](routex/ingest.py) and [graph construction](routex/graph.py) |
+| Why was an edge rejected? | [Search filters and rejection reasons](routex/search.py) |
+| How is the ALT bound obtained? | [Landmark selection and distance tables](routex/landmarks.py) |
+| Which events reach the visualization? | [Trace recording](routex/trace.py) and [visualization](routex/viz.py) |
+
+Start with a reachable pair and no closures. Close one intermediate airport and rerun the same algorithm. If the result disappears, remove the stop limit before concluding the graph is disconnected. A lower fare and a shorter distance answer different questions, so keep the objective fixed.
+
+For a focused local check after setup, run `python -m pytest -q tests/test_algorithms.py tests/test_graph_ingest.py tests/test_docs.py`. The [test oracle](tests/oracle.py) provides a separate reference for checking results.
 
 ## Documentation
 
