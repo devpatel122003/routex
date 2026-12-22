@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RouteX · route search on synthetic airport graphs</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<a class="skip" href="#results">Skip to results</a>
+<header>
+  <h1>RouteX</h1>
+  <p class="sub">Watch a route search change when an airport closes. <strong>All airports, legs and fares here are synthetic</strong>: no real schedules, prices or availability.</p>
+</header>
+{% if error %}
+<main id="results"><p class="error" role="alert">{{ error }}</p><p><a href="/">Reset to the teaching example</a></p></main>
+{% else %}
+<main>
+<form id="query" method="get" action="/" aria-label="Route query">
+  <div class="row">
+    <label>Graph
+      <select name="graph" id="graph">
+        {% for n, label in graphs %}<option value="{{ n }}" {{ 'selected' if n == q.graph }}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+  </div>
+  <div class="row two">
+    <label>From <input name="origin" id="origin" list="airports" value="{{ q.origin }}" autocomplete="off" required></label>
+    <label>To <input name="destination" id="destination" list="airports" value="{{ q.destination }}" autocomplete="off" required></label>
+  </div>
+  <datalist id="airports">{% for a in g.ids[:2000] %}<option value="{{ a }}">{{ g.names.get(a, a) }}</option>{% endfor %}</datalist>
+  <div class="row two">
+    <label>Objective
+      <select name="objective" id="objective">
+        {% for o in objectives %}<option value="{{ o }}" {{ 'selected' if o == q.objective }}>{{ {'distance': 'Shortest distance (km)', 'fare': 'Lowest synthetic fare', 'legs': 'Fewest legs'}[o] }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Algorithm
+      <select name="algorithm" id="algorithm">
+        {% for a in algorithms %}<option value="{{ a }}" {{ 'selected' if a == q.algorithm }}>{{ a }}</option>{% endfor %}
+      </select>
+    </label>
+  </div>
+  <div class="row two">
+    <label>Compare with
+      <select name="compare" id="compare">
+        <option value="">No comparison</option>
+        {% for a in algorithms %}<option value="{{ a }}" {{ 'selected' if a == q.compare }}>{{ a }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Max intermediate stops
+      <input type="number" name="max_stops" id="max_stops" min="0" max="32" step="1" value="{{ q.max_stops if q.max_stops is not none else '' }}" placeholder="no cap">
+    </label>
+  </div>
+  <div class="row">
+    <label for="range" class="range-label">Range per leg: <output id="range-out" for="range">{{ q.range|round|int }}</output> km</label>
+    <input type="range" name="range" id="range" min="0" max="20000" step="100" value="{{ q.range|round|int }}">
+  </div>
+  <fieldset class="row" id="closures">
+    <legend>Closed airports</legend>
+    {% if g.ids|length <= 60 %}
+      <div class="checks">{% for a in g.ids %}<label class="check"><input type="checkbox" name="closed" value="{{ a }}" {{ 'checked' if a in q.closed }}> {{ a }}</label>{% endfor %}</div>
+    {% else %}
+      <label>Comma-separated ids <input name="closed_csv" id="closed_csv" value="{{ q.closed|join(',') }}" list="airports"></label>
+    {% endif %}
+  </fieldset>
+  <div class="row buttons">
+    <button type="submit" id="go">Find route</button>
+    <a class="button secondary" href="/" id="reset">Reset</a>
+    <button type="button" class="secondary" id="share" hidden>Copy share link</button>
+  </div>
+  <p class="hint" id="contract-hint">Fewest legs needs BFS; greedy and A* on km need the distance objective. Bidirectional Dijkstra falls back to the reference solver when a stop cap is set.</p>
+</form>
+
+<section id="results" aria-labelledby="results-h">
+  <h2 id="results-h">Result</h2>
+  <p id="status" role="status" aria-live="polite">{% if chosen.itinerary %}{{ q.algorithm }} found {{ chosen.itinerary|join(' → ') }}.{% else %}{{ chosen.explanation }}{% endif %}</p>
+  <div class="panels" id="panels">
+    <figure class="panel" id="panel-a">
+      <figcaption><span class="tag" id="cap-a">{{ q.algorithm }}</span> <span id="stats-a"></span></figcaption>
+      <div class="map" id="map-a">{{ svg|safe }}</div>
+    </figure>
+    <figure class="panel" id="panel-b" hidden>
+      <figcaption><span class="tag" id="cap-b"></span> <span id="stats-b"></span></figcaption>
+      <div class="map" id="map-b"></div>
+    </figure>
+  </div>
+  <div class="replay" id="replay" hidden aria-label="Search replay controls">
+    <button type="button" id="play" aria-keyshortcuts="Space">Pause</button>
+    <button type="button" id="step" aria-keyshortcuts="ArrowRight">Step</button>
+    <label>Speed <select id="speed"><option value="2">2 airports/s</option><option value="8" selected>8 airports/s</option><option value="40">40 airports/s</option><option value="0">Instant</option></select></label>
+    <button type="button" id="cancel" aria-keyshortcuts="Escape">Cancel replay</button>
+    <span id="progress" class="hint"></span>
+  </div>
+  <ul class="legend" aria-label="Map legend">
+    <li><span class="sw route"></span>Chosen route (solid blue)</li>
+    <li><span class="sw tried"></span>Leg the search tried (dash-dot light blue)</li>
+    <li><span class="sw reject"></span>Rejected leg (dotted vermillion)</li>
+    <li><span class="sw visited"></span>Airport the search expanded (orange ring)</li>
+    <li><span class="sw closed">×</span>Closed airport</li>
+    <li><span class="sw hl"></span>Path you are hovering (thick pink)</li>
+    <li><span class="sw sim"></span>Simulated range-only leg (dashed)</li>
+  </ul>
+  <h3>Itinerary</h3>
+  <ol id="itinerary">{% for a in chosen.itinerary %}<li>{{ a }}</li>{% endfor %}</ol>
+  <p id="explain" class="explain">{{ chosen.explanation or '' }}</p>
+
+  <p class="hint" id="land-note" hidden>Grey outlines: Natural Earth land (public domain), for orientation only. The airports and legs are still synthetic.</p>
+  <h3>Other options for this query</h3>
+  <div class="options">
+    <div><h4>Next-best loopless routes (Yen, k = 3, current objective)</h4><ol id="alternatives" class="opts"></ol></div>
+    <div><h4>Fare vs number of legs (every non-dominated trade-off)</h4><ul id="pareto" class="opts"></ul></div>
+  </div>
+  <p class="hint" id="options-note" aria-live="polite"></p>
+
+  <h3>Same query, three distance searches</h3>
+  <div class="table-wrap">
+  <table id="compare-table">
+    <caption>Distance objective with the closures and range above. Hover or focus a row to outline its path; click to replay it.</caption>
+    <thead><tr><th scope="col">Search</th><th scope="col">Path</th><th scope="col">km</th><th scope="col">Stops</th><th scope="col">Airports expanded</th></tr></thead>
+    <tbody>
+    {% for k, v in rows.items() %}
+      <tr data-alg="{{ k }}" data-itinerary="{{ v.itinerary|join(' ') }}" tabindex="0"><th scope="row">{{ k }}</th><td>{{ v.error or v.itinerary|join(' → ') }}</td><td>{{ v.distance|default(0)|round(1) if v.itinerary else '—' }}</td><td>{{ v.stops if v.itinerary else '—' }}</td><td>{{ v.expanded }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="hint">Graph version {{ g.version }} · {{ g.mode }} · times are measured on this server and are not frame-rate bound. <a href="/svg?{{ request.query_string.decode() }}">Open the offline SVG</a>.</p>
+</section>
+</main>
+<script>window.ROUTEX = {{ {'query': q}|tojson }};</script>
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
+{% endif %}
+</body>
+</html>
