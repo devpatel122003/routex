@@ -3,7 +3,7 @@
 What this is: a **local prototype** with **synthetic data**. It has never been
 deployed or load-tested with concurrent users, and it has no real flight data.
 Every number below comes from
-`benchmarks/runs/2026-12-22-full-707026d/` (one shared VM, single process),
+`benchmarks/runs/2026-12-22-full-63e82fd/` (one shared VM, single process),
 unless it is marked as an estimate.
 
 ## 30-second pitch
@@ -42,15 +42,15 @@ of 14–33% of Dijkstra's airports, depending on distance band and graph size.
 ## Bottleneck analysis (measured)
 
 - Search effort dominates. At 5,000 airports, cold Dijkstra on distance has a p50
-  of 6,884.9 µs and expands 2,480 airports on average. A\* has a p50 of
-  1,454.6 µs and expands 491.6. A warm cache hit has a p50 of 74.1 µs, which is
+  of 6,901.4 µs and expands 2,480 airports on average. A\* has a p50 of
+  1,516.1 µs and expands 491.6. A warm cache hit has a p50 of 75.2 µs, which is
   mostly Python overhead to validate and copy the result.
-- A\*'s tail is the weak spot. Its cold p99 at 5,000 airports is 11,445.7 µs
-  against a 1,454.6 µs median. Unreachable pairs make it explore the whole
+- A\*'s tail is the weak spot. Its cold p99 at 5,000 airports is 12,428.1 µs
+  against a 1,516.1 µs median. Unreachable pairs make it explore the whole
   component while paying a haversine call per relaxation.
-- Tracing costs 1.39–1.60× at 5,000 airports. That is why traced runs are
+- Tracing costs 1.37–1.59× at 5,000 airports. That is why traced runs are
   separate and never cached.
-- Graph build is 277.67 ms for 5,000 airports. Peak traced memory during build
+- Graph build is 290.83 ms for 5,000 airports. Peak traced memory during build
   is about 15.5 MB, and the process RSS during the memory runs was about 58 MB.
 
 ## Costs at 10× load (estimates, not measured)
@@ -73,11 +73,12 @@ the measured median, not a load test. At 10× the request rate:
 
 ## Five hard questions
 
-**1. Is A\* always faster?** No. It expanded fewer airports on 100% of reachable
-queries at 1,000 and 5,000 airports (98% for the shortest third at 100). But each
-relaxation costs a haversine call, and its cold p99 is far above its median.
-On 6 unreachable pairs at 5,000 airports it was slower than Dijkstra, because
-both explore everything.
+**1. Is A\* always faster?** No. It never expanded more airports than Dijkstra on
+a reachable query, and expanded fewer on 2,957 of 2,966; the other 9 were ties at
+2 airports. But each relaxation costs a haversine call, and its cold p99 is far
+above its median. On the 6 unreachable pairs at 5,000 airports it expanded exactly
+as many airports as Dijkstra, because both explore the whole component, so there
+it only adds the haversine cost.
 
 **2. Why is the fare heuristic admissible?** `rho` is the minimum fare-per-km
 over every leg. Any path's fare is at least `rho` times its length, which is at

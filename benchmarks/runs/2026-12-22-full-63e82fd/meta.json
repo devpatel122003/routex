@@ -1,6 +1,6 @@
 {
-  "started_utc": "2026-12-22T01:48:09+00:00",
-  "command": "python bench.py --profile full --out ../full-run",
+  "started_utc": "2026-12-22T02:17:59+00:00",
+  "command": "python bench.py --profile full --out ../full2",
   "profile": "full",
   "seed": 7,
   "sizes": [
@@ -43,7 +43,7 @@
     "rel": 1e-09,
     "abs": 1e-06
   },
-  "revision": "707026d428b44c6ad167aa2e288522c005531326",
+  "revision": "63e82fd02126734746e267968f3487826bb95dc7",
   "dirty": false,
   "dirty_files": [],
   "hardware": {
@@ -69,17 +69,17 @@
     {
       "kind": "timing",
       "g": "100",
-      "seconds": 6.4
+      "seconds": 7.2
     },
     {
       "kind": "timing",
       "g": "1000",
-      "seconds": 65.0
+      "seconds": 64.6
     },
     {
       "kind": "timing",
       "g": "5000",
-      "seconds": 331.3
+      "seconds": 336.3
     }
   ],
   "failures": [],
@@ -90,7 +90,7 @@
       "mode": "synthetic_fare",
       "airports": 5,
       "legs": 5,
-      "build_ms": 0.21758,
+      "build_ms": 0.162264,
       "queries": 20,
       "distinct_pairs": 20,
       "band_cuts_km": [
@@ -110,7 +110,7 @@
       "mode": "synthetic_fare",
       "airports": 100,
       "legs": 400,
-      "build_ms": 6.375586,
+      "build_ms": 5.00911,
       "queries": 1000,
       "distinct_pairs": 1000,
       "band_cuts_km": [
@@ -133,7 +133,7 @@
       "mode": "synthetic_fare",
       "airports": 1000,
       "legs": 3999,
-      "build_ms": 50.551868,
+      "build_ms": 56.457882,
       "queries": 1000,
       "distinct_pairs": 1000,
       "band_cuts_km": [
@@ -156,7 +156,7 @@
       "mode": "synthetic_fare",
       "airports": 5000,
       "legs": 19988,
-      "build_ms": 277.67318,
+      "build_ms": 290.834262,
       "queries": 1000,
       "distinct_pairs": 1000,
       "band_cuts_km": [
@@ -174,5 +174,5 @@
       }
     }
   ],
-  "finished_utc": "2026-12-22T01:56:43+00:00"
+  "finished_utc": "2026-12-22T02:26:37+00:00"
 }

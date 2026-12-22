@@ -1,7 +1,7 @@
 # Draft: When does A* explore fewer airports without changing route quality?
 
 *Draft for Dev to edit. Not published. Numbers come from run
-`benchmarks/runs/2026-12-22-full-707026d`.*
+`benchmarks/runs/2026-12-22-full-63e82fd`.*
 
 ## The setup
 
@@ -29,7 +29,7 @@ against networkx.
 ## What happened
 
 - **Route quality never changed.** A\* and Dijkstra returned the same distance on
-  every reachable query, within a 1e-9 relative tolerance.
+  all 2,966 reachable queries, within a 1e-9 relative tolerance.
 - **A\* expanded a median 14–33% of Dijkstra's airports.** The relative saving was
   biggest on the shortest third of queries at 5,000 airports (0.14×). It was
   smallest on the shortest third at 100 airports (0.33×), where there is little
@@ -38,7 +38,7 @@ against networkx.
   third, the ratio rose slightly again (0.20× at 5,000). The *absolute* saving
   does grow: a median 4,024.5 airports for Dijkstra versus 814.5 for A\*.
 - **The tail is worse than the median.** A\*'s cold p99 at 5,000 airports was
-  11,445.7 µs against a 1,454.6 µs median. On unreachable pairs both algorithms
+  12,428.1 µs against a 1,516.1 µs median. On unreachable pairs both algorithms
   explore the whole reachable component, and A\* also pays a haversine call per
   step.
 
