@@ -100,12 +100,16 @@ rejected legs and an optional trace, and those change when a neighbour closes.
 Greedy and stop caps would each need their own proof. At a few ms per miss, it
 is not worth it ([design note](DESIGN.md)).
 
-**5. What would change with real airline data?** Hubs. Real networks are
-scale-free, and in a hub-heavy graph Dijkstra's frontier explodes through the
-hubs, so the relative gains measured here would probably change. The importer
-already rejects bad rows and records the license. The open problems are fares
-(time-dependent, not per leg) and schedules (connections need time windows),
-which this model does not have.
+**5. What changed with real airline data?** Tested on the OpenFlights network
+(3,214 airports, 36,906 directed legs, routes as of June 2014). The prediction
+was that hubs would shrink A\*'s advantage. The measurement went the other way:
+A\* expanded a median 0.07–0.10× of Dijkstra's airports by distance band (0.14–
+0.33× on the seeded graphs), with identical distance on all 979 connected pairs.
+Cold p50 was 1,214.8 µs for A\* and 10,413.1 µs for Dijkstra. The slow tail did
+not change: on unreachable pairs both explored the same component (up to 3,166
+airports), so A\*'s p99 matched Dijkstra's. Why A\* saved more on this network
+was not separately tested, so don't claim a cause. Still missing from the model:
+fares (OpenFlights has none) and schedules (connections need time windows).
 
 ## Two resume bullets (only what the repo supports)
 
@@ -117,10 +121,11 @@ These are drafts for Dev to check. Each claim maps to a file in this repo.
   solver configurations (BFS, Dijkstra, A\*, bidirectional Dijkstra, across
   distance, fare and leg objectives) matched a networkx oracle on all 3,020
   benchmark queries.
-- Measured where A\* helps on seeded graphs of up to 5,000 airports. It found
-  identical route lengths while expanding a median 14–33% of Dijkstra's
-  airports. Also measured where it hurts: unreachable pairs, where the heuristic
-  adds per-step cost with nothing to prune.
+- Measured where A\* helps, on seeded graphs of up to 5,000 airports and on the
+  real OpenFlights network (3,214 airports): identical route lengths while
+  expanding a median 14–33% of Dijkstra's airports on the seeded graphs and
+  7–10% on the real one. Also measured where it hurts: unreachable pairs, where
+  it explores everything and adds per-step cost.
 
 RouteX is a separate project from the 2023 **FlightRoute** project (the basis of
 the IJIMS paper), confirmed by Dev on 2026-12-22. List them as two projects and

@@ -1,8 +1,11 @@
 # Demo: 75-second script and how to record it
 
 The screenshots in `docs/screenshots/` are real captures from
-`SCREENSHOTS=docs/screenshots node tests/browser/smoke.mjs`. No video has been
-recorded yet. This is the script for one.
+`SCREENSHOTS=docs/screenshots node tests/browser/smoke.mjs`. `docs/demo.gif`
+(19.5 s, no sound) is recorded from the running app by
+`node scripts/record_demo_gif.mjs` with `python app.py` serving; it needs
+Playwright and ffmpeg. No narrated video has been recorded yet. This is the
+script for one.
 
 ## Script (about 75 s)
 

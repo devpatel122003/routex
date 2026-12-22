@@ -46,7 +46,10 @@ against networkx.
 
 - These graphs connect each airport to neighbours within a fixed radius, so
   geography lines up well with graph distance. That is the best case for a
-  great-circle heuristic. Hub-and-spoke networks could look different.
+  great-circle heuristic. That was tested on the real OpenFlights network
+  (3,214 airports, routes as of June 2014): A\* expanded a median 0.07–0.10× of
+  Dijkstra's airports there, a larger saving than on the seeded graphs, so the
+  worry did not hold on that network. Why it saved more was not separately tested.
 - Latency includes Python overhead per call. A compiled implementation would
   shift the time ratios even if the expansion counts stayed the same.
 - One VM, five repeats. The per-repeat medians moved by a few percent (see the
