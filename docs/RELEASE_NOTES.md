@@ -1,4 +1,4 @@
-# RouteX v2.0.0 (draft, not tagged or published)
+# RouteX v2.0.0 (2026-12-22)
 
 ## Added
 - MIT license (`LICENSE`).
