@@ -10,6 +10,6 @@ solvers checked against an oracle, closures, and replayable A\*/Dijkstra traces.
 `social-preview.html` using the real benchmark chart and a real app screenshot.
 
 **Before publishing, check:**
-- Hosted CI has run green on the default branch. Only then add a badge.
+- Hosted CI has run green on the default branch (done: `492a8a9`, badge added).
 - README links resolve on GitHub (`benchmarks/runs/...`, `docs/...`).
 - Release notes match the tag, and the tag points at the merged commit.

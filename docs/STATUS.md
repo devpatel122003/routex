@@ -11,14 +11,13 @@ Branch `claude/keen-bell-smuq0p`, baseline `04962d494f03d1e03a528babb94adaacc34d
 | 3 Interactive map | Done, one item deferred | `templates/index.html`, `static/app.js`: offline projection with 180° wrap, every requested control, legend with text, replay with pause/step/speed/cancel, keyboard, reduced motion, compare, share URL, SVG fallback. Natural Earth 110m land outlines (public domain, `data/geo/land-110m.json`, made by `scripts/simplify_land.py`) are drawn on world-scale graphs. Hovering or focusing a table row or an alternative highlights that path on the map. **Deferred:** the optional MapLibre layer |
 | 4 Scale and correctness | Done | `bench.py --profile full`: all ordered pairs on the fixture, plus 1,000 queries each at 100/1,000/5,000 airports. 49/49 validation checks pass (run `2026-12-22-full-63e82fd`). Browser tests: `tests/browser/smoke.mjs`, 16/16. No C++/PostGIS (no measured bottleneck) |
 | 5 Showcase | Done (no video) | README five-step demo, `docs/demo.md` timed script, real screenshots, `astar_ratio.svg` and `expanded_by_query.svg` generated from raw data, `docs/ARTICLE.md` draft |
-| 6 Reproducible evidence | Done | Run directory with meta, raw gz JSONL, validation, generated tables. `.github/workflows/test.yml`: dispatch inputs, timeouts, least privilege, locked deps. The hosted `tests` job passed on PR #1 (commit `df9ff1b`). No badge until it runs green on `main` |
+| 6 Reproducible evidence | Done | Run directory with meta, raw gz JSONL, validation, generated tables. `.github/workflows/test.yml`: dispatch inputs, timeouts, least privilege, locked deps. The hosted `tests` job passed on PR #1 and on `main` after the merge (`492a8a9`); the README badge shows its live status |
 | Review fixes | Done | An independent review found two defects, both fixed with regression tests: a huge `range` (`10**400`) returned 500 instead of 400, and an unbounded `max_stops` let Yen run for about 12 s. `max_stops` is now 0–32, and capped searches prune dominated (airport, legs) states. The route cache is now thread-safe |
 | 7 Presentation and release gate | Done locally | README, `docs/INTERVIEW.md`, `docs/RELEASE_NOTES.md`, `docs/launch/`. Fresh clone verified with lint, format, mypy, 209 tests, bench smoke, demo smoke and 16/16 browser checks |
 
 ## Known gaps and next exact actions
 
-1. After merging, confirm the `tests` workflow runs green on `main`, then add the badge.
-   The optional `browser` and `full-benchmark` jobs have not been run on GitHub yet; start
+1. The optional `browser` and `full-benchmark` jobs have not been run on GitHub yet; start
    them with workflow_dispatch if you want hosted evidence for those too.
 2. Optional MapLibre layer: add only with a self-hosted style. No paid tiles.
 3. Record the 75-second video following `docs/demo.md`.
