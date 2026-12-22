@@ -26,7 +26,6 @@
 ## Fixed
 - The route cache is now thread-safe. Under Flask's threaded server, a race could
   have surfaced as a spurious 404 "unknown airport".
-
 - A huge integer `range` (for example 10^400) made every POST endpoint return
   500. It now returns 400.
 - `max_stops` is limited to 0–32. Capped searches prune dominated (airport, legs)
