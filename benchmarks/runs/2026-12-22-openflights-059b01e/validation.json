@@ -1,0 +1,52 @@
+[
+  {
+    "check": "no worker failures",
+    "pass": true,
+    "detail": "[]"
+  },
+  {
+    "check": "openflights: correctness rows present",
+    "pass": true,
+    "detail": "1000 queries"
+  },
+  {
+    "check": "openflights: greedy/distance never beats the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "openflights: dijkstra/distance matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "openflights: astar/distance matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "openflights: bidijkstra/distance matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "openflights: bfs/legs matches the oracle",
+    "pass": true,
+    "detail": "mismatched queries: []"
+  },
+  {
+    "check": "openflights: every warm call was a cache hit",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "check": "openflights: equal sample counts per timed group",
+    "pass": true,
+    "detail": "sizes [1000]"
+  },
+  {
+    "check": "openflights: memory rows for every solver",
+    "pass": true,
+    "detail": ""
+  }
+]

@@ -20,12 +20,17 @@ LEG = "#8A9BA8"  # neutral grey
 CLOSED = "#000000"
 
 
+GLOBAL_GAP = 40.0  # degrees; keep in step with static/app.js
+
+
 def centre_longitude(lons):
     if not lons:
         return 0.0
     xs = sorted(wrap_lon(x) for x in lons)
     gaps = [(xs[0] + 360 - xs[-1], xs[-1])] + [(b - a, a) for a, b in zip(xs, xs[1:])]
     size, start = max(gaps)
+    if size < GLOBAL_GAP:  # whole-globe data: keep the seam in the Pacific
+        return 0.0
     return wrap_lon(start + size / 2 + 180)
 
 
@@ -128,7 +133,7 @@ def render_svg(graph, result=None, closed=(), width=640, height=360, title=None,
             LEG,
             "6 4" if graph.simulated else "",
             1,
-            "simulated range-only leg" if graph.simulated else "scheduled leg (synthetic)",
+            "simulated range-only leg" if graph.simulated else f"leg ({_kind(graph)})",
         ),
     ]
     x = 12
@@ -150,8 +155,17 @@ def render_svg(graph, result=None, closed=(), width=640, height=360, title=None,
     return "\n".join(out)
 
 
+def _kind(graph):
+    return "historical observed route" if graph.mode == "observed" else "synthetic"
+
+
 def _caption(graph, result):
-    mode = "simulated legs" if graph.simulated else "synthetic data, not real schedules or fares"
+    if graph.simulated:
+        mode = "simulated legs"
+    elif graph.mode == "observed":
+        mode = "observed routes from an imported dataset, no fares or schedules"
+    else:
+        mode = "synthetic data, not real schedules or fares"
     return f"Graph {graph.version} ({mode}). Schematic projection, not to scale."
 
 

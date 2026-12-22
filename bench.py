@@ -2,6 +2,7 @@
 
     python bench.py                          # fast smoke profile (CI)
     python bench.py --profile full           # opt-in: 100 / 1,000 / 5,000 airports
+    python bench.py --profile openflights    # opt-in: real OpenFlights network (see below)
     python bench.py --out runs/my-run        # choose the run directory
     python bench_report.py runs/<run-id>     # tables + SVG charts from the raw files
 
@@ -22,6 +23,11 @@ cache before the call; "warm" repeats the identical call so it must be a cache
 hit. Traced runs never touch the cache and are timed separately. Graph build
 time is measured apart from query time. Peak memory comes from separate
 processes, one per (graph, solver), so solvers cannot inflate each other.
+
+The openflights profile needs data/openflights/, made by
+scripts/fetch_openflights.py (ODbL data, not committed). That graph has no
+fares, so fare solvers are skipped, and its range is 20,016 km (more than half
+the Earth's circumference), so no observed leg is excluded.
 """
 
 from __future__ import annotations
@@ -56,10 +62,19 @@ SOLVERS = [  # (algorithm, objective); fare and legs results stay separate
 ]
 TRACED = [("dijkstra", "distance"), ("astar", "distance")]
 RANGE_KM = 6000.0
+OPENFLIGHTS_DIR = ROOT / "data" / "openflights"
 TOLERANCE = {"rel": 1e-9, "abs": 1e-6}  # km or SYN; float summation order differs from networkx
 PROFILES = {
     "smoke": {"sizes": [100], "queries": 200, "repeats": 2, "memory_queries": 50},
     "full": {"sizes": [100, 1000, 5000], "queries": 1000, "repeats": 5, "memory_queries": 200},
+    "openflights": {
+        "sizes": [],
+        "graphs": ["openflights"],
+        "queries": 1000,
+        "repeats": 5,
+        "memory_queries": 200,
+        "range_km": 20016.0,
+    },
 }
 
 
@@ -68,6 +83,14 @@ def build(spec):
     from routex.registry import get
     from routex.synth import synthetic_graph
 
+    if spec == "openflights":
+        from routex.ingest import load_dataset
+
+        if not (OPENFLIGHTS_DIR / "manifest.json").exists():
+            raise SystemExit("data/openflights/ is missing: run scripts/fetch_openflights.py")
+        t0 = time.perf_counter_ns()
+        g, _ = load_dataset(OPENFLIGHTS_DIR)
+        return g, (time.perf_counter_ns() - t0) / 1e6
     t0 = time.perf_counter_ns()
     g = get("fixture") if spec == "fixture" else synthetic_graph(int(spec), seed=7)
     build_ms = (time.perf_counter_ns() - t0) / 1e6
@@ -96,7 +119,14 @@ def make_queries(g, spec, n_queries, seed):
     return out
 
 
-def oracle(g, queries):
+def solvers_for(g):
+    """All solvers, minus fare objectives on a graph that has no fares."""
+    if any(fare is not None for *_, fare in g.edges()):
+        return list(SOLVERS)
+    return [(a, o) for a, o in SOLVERS if o != "fare"]
+
+
+def oracle(g, queries, range_km):
     """Independent answers from networkx (min parallel leg, range-filtered)."""
     import networkx as nx
 
@@ -104,7 +134,7 @@ def oracle(g, queries):
     for G in graphs.values():
         G.add_nodes_from(g.ids)
     for a, b, km, fare in g.edges():
-        if km > RANGE_KM:
+        if km > range_km:
             continue
         for obj, w in (("distance", km), ("fare", fare), ("legs", 1.0)):
             if w is None:
@@ -131,12 +161,13 @@ def _value(res, obj):
     return {"distance": res["distance"], "fare": res["cost"], "legs": res["legs"]}[obj]
 
 
-def timing_worker(spec, n_queries, repeats, seed, out_dir):
+def timing_worker(spec, n_queries, repeats, seed, out_dir, range_km):
     from routex.geo import distance
 
     g, build_ms = build(spec)
+    solvers = solvers_for(g)
     queries = make_queries(g, spec, n_queries, seed)
-    truth = oracle(g, queries)
+    truth = oracle(g, queries, range_km)
     gc = [distance(g.points[s], g.points[t]) for s, t in queries]
     cuts = sorted(gc)
     t1, t2 = cuts[len(cuts) // 3], cuts[2 * len(cuts) // 3]
@@ -154,9 +185,9 @@ def timing_worker(spec, n_queries, repeats, seed, out_dir):
             "oracle": truth[qi],
             "res": {},
         }
-        for alg, obj in SOLVERS:
+        for alg, obj in solvers:
             g.solve.cache_clear()
-            r = g.route(s, t, alg, obj, range=RANGE_KM)
+            r = g.route(s, t, alg, obj, range=range_km)
             row["res"][f"{alg}/{obj}"] = [
                 _value(r, obj),
                 r["expanded"],
@@ -166,10 +197,10 @@ def timing_worker(spec, n_queries, repeats, seed, out_dir):
         qrows.append(row)
 
     trows = []
-    n_s = len(SOLVERS)
+    n_s = len(solvers)
     for rep in range(repeats):
         k = rep % n_s
-        order = SOLVERS[k:] + SOLVERS[:k]
+        order = solvers[k:] + solvers[:k]
         if rep % 2:
             order = order[::-1]
         for alg, obj in order:
@@ -177,9 +208,9 @@ def timing_worker(spec, n_queries, repeats, seed, out_dir):
             for s, t in queries:
                 g.solve.cache_clear()
                 a = time.perf_counter_ns()
-                g.route(s, t, alg, obj, range=RANGE_KM)
+                g.route(s, t, alg, obj, range=range_km)
                 b = time.perf_counter_ns()
-                r2 = g.route(s, t, alg, obj, range=RANGE_KM)
+                r2 = g.route(s, t, alg, obj, range=range_km)
                 c = time.perf_counter_ns()
                 cold.append(round((b - a) / 1000, 2))
                 warm.append(round((c - b) / 1000, 2))
@@ -204,7 +235,7 @@ def timing_worker(spec, n_queries, repeats, seed, out_dir):
                 for s, t in queries:
                     g.solve.cache_clear()
                     a = time.perf_counter_ns()
-                    g.route(s, t, alg, obj, range=RANGE_KM, trace=True if with_trace else None)
+                    g.route(s, t, alg, obj, range=range_km, trace=True if with_trace else None)
                     us.append(round((time.perf_counter_ns() - a) / 1000, 2))
                 trows.append(
                     {
@@ -225,24 +256,25 @@ def timing_worker(spec, n_queries, repeats, seed, out_dir):
         "queries": len(queries),
         "distinct_pairs": len(set(queries)),
         "band_cuts_km": [round(t1, 1), round(t2, 1)],
+        "solvers": [f"{a}/{o}" for a, o in solvers],
         "meta": dict(g.meta),
     }
     with open(out_dir / f"worker-{spec}.json", "w") as fh:
         json.dump({"info": info, "queries": qrows, "timings": trows}, fh)
 
 
-def memory_worker(spec, alg, obj, n_queries, seed, out_dir):
+def memory_worker(spec, alg, obj, n_queries, seed, out_dir, range_km):
     tracemalloc.start()
     g, _ = build(spec)
     build_peak = tracemalloc.get_traced_memory()[1]
     queries = make_queries(g, spec, n_queries, seed)
-    g.route(*queries[0], alg, obj, range=RANGE_KM)  # first call outside the window
+    g.route(*queries[0], alg, obj, range=range_km)  # first call outside the window
     g.solve.cache_clear()
     tracemalloc.reset_peak()
     base = tracemalloc.get_traced_memory()[0]
     for s, t in queries:
         g.solve.cache_clear()
-        g.route(s, t, alg, obj, range=RANGE_KM)
+        g.route(s, t, alg, obj, range=range_km)
     peak = tracemalloc.get_traced_memory()[1]
     row = {
         "g": spec,
@@ -327,6 +359,8 @@ def run(profile, out, seed, sizes, queries, repeats, timeout):
         cfg["queries"] = queries
     if repeats:
         cfg["repeats"] = repeats
+    range_km = cfg.pop("range_km", RANGE_KM)
+    graphs = cfg.pop("graphs", None) or ["fixture", *map(str, cfg["sizes"])]
     out.mkdir(parents=True, exist_ok=False)
     dirty = _git("status", "--porcelain", "--untracked-files=no")
     meta = {
@@ -335,8 +369,8 @@ def run(profile, out, seed, sizes, queries, repeats, timeout):
         "profile": profile,
         "seed": seed,
         **cfg,
-        "graphs": ["fixture", *map(str, cfg["sizes"])],
-        "range_km": RANGE_KM,
+        "graphs": graphs,
+        "range_km": range_km,
         "solvers": [f"{a}/{o}" for a, o in SOLVERS],
         "traced_solvers": [f"{a}/{o}" for a, o in TRACED],
         "warmup": "one untimed pass over every query and solver (also the correctness pass)",
@@ -367,6 +401,8 @@ def run(profile, out, seed, sizes, queries, repeats, timeout):
             str(cfg["repeats"]),
             "--seed",
             str(seed),
+            "--range",
+            str(range_km),
             "--out",
             str(out),
         ]
@@ -378,7 +414,9 @@ def run(profile, out, seed, sizes, queries, repeats, timeout):
             meta["failures"].append({"kind": "timing", "g": spec, "error": str(exc)[-500:]})
             print(f"timing {spec}: FAILED ({type(exc).__name__})", flush=True)
             continue
-        for alg, obj in SOLVERS:
+        info = json.loads((out / f"worker-{spec}.json").read_text())["info"]
+        for solver in info["solvers"]:
+            alg, obj = solver.split("/")
             args = [
                 "--worker",
                 "memory",
@@ -392,6 +430,8 @@ def run(profile, out, seed, sizes, queries, repeats, timeout):
                 str(cfg["memory_queries"]),
                 "--seed",
                 str(seed),
+                "--range",
+                str(range_km),
                 "--out",
                 str(out),
             ]
@@ -447,11 +487,13 @@ def validate(meta, qrows, trows, mrows):
         checks.append({"check": name, "pass": bool(ok), "detail": detail})
 
     add("no worker failures", not meta["failures"], json.dumps(meta["failures"])[:300])
+    info = {i["g"]: i for i in meta.get("graph_info", [])}
     for g in meta["graphs"]:
         rows = [r for r in qrows if r["g"] == g]
         add(f"{g}: correctness rows present", rows, f"{len(rows)} queries")
-        for alg, obj in SOLVERS:
-            key = f"{alg}/{obj}"
+        solvers = info.get(g, {}).get("solvers") or [f"{a}/{o}" for a, o in SOLVERS]
+        for key in solvers:
+            alg, obj = key.split("/")
             bad = []
             for r in rows:
                 got, want = r["res"][key][0], r["oracle"][obj]
@@ -471,7 +513,7 @@ def validate(meta, qrows, trows, mrows):
         add(f"{g}: equal sample counts per timed group", len(n) == 1, f"sizes {sorted(n)}")
         add(
             f"{g}: memory rows for every solver",
-            len([m for m in mrows if m["g"] == g]) == len(SOLVERS),
+            len([m for m in mrows if m["g"] == g]) == len(solvers),
         )
     return checks
 
@@ -489,11 +531,12 @@ def main():
     ap.add_argument("--spec", help=argparse.SUPPRESS)
     ap.add_argument("--alg", help=argparse.SUPPRESS)
     ap.add_argument("--obj", help=argparse.SUPPRESS)
+    ap.add_argument("--range", type=float, default=RANGE_KM, help=argparse.SUPPRESS)
     a = ap.parse_args()
     if a.worker == "timing":
-        return timing_worker(a.spec, a.queries, a.repeats, a.seed, a.out) or 0
+        return timing_worker(a.spec, a.queries, a.repeats, a.seed, a.out, a.range) or 0
     if a.worker == "memory":
-        return memory_worker(a.spec, a.alg, a.obj, a.queries, a.seed, a.out) or 0
+        return memory_worker(a.spec, a.alg, a.obj, a.queries, a.seed, a.out, a.range) or 0
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     out = a.out or ROOT / "runs" / f"{stamp}-{a.profile}"
     return run(a.profile, out, a.seed, a.sizes, a.queries, a.repeats, a.timeout)

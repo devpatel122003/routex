@@ -20,6 +20,12 @@
 - Reproducible benchmark (`bench.py`, `bench_report.py`) with a networkx oracle,
   isolated workers, raw data and generated tables and charts. Full run up to
   5,000 airports included.
+- Optional real network: `scripts/fetch_openflights.py` downloads the
+  OpenFlights airport and route databases (ODbL, routes as of June 2014),
+  verifies their SHA-256, and converts direct routes to a dataset under
+  `data/openflights/` (not committed). The app lists it as a graph, and
+  `bench.py --profile openflights` benchmarks it; that run is included.
+- `docs/demo.gif`, recorded from the running app by `scripts/record_demo_gif.mjs`.
 - Exhaustive-oracle tests, a Playwright browser smoke test, and CI with lint,
   format, types, tests and a benchmark smoke run (the hosted `tests` job passed on the pull request).
 
@@ -37,6 +43,10 @@
 - `closed` must be a list. A string such as `"CE"` used to be split into
   characters and now returns 400.
 - `/?closed=<unknown>` now returns a 400 page instead of a 500.
+- Maps of whole-globe graphs keep the 180° seam in the Pacific instead of at the
+  widest empty gap, which could fall anywhere.
+- The page heading, land note, legend and fare panel say when a graph is imported
+  data instead of always calling it synthetic.
 - The range-only graph uses spatial lookup instead of storing every pair.
 - Dependencies are pinned (`requirements.txt`, `requirements-lock.txt`), and
   networkx is test-only.
