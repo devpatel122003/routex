@@ -1,0 +1,11 @@
+{
+  "name": "fixture",
+  "version": "fixture-1",
+  "mode": "synthetic_fare",
+  "source": "Hand-written teaching graph in this repository. Airports and legs are fictional.",
+  "license": "Same license as this repository (original work, no third-party data).",
+  "collected": "2026-12-22",
+  "distance_unit": "km (haversine, Earth radius 6371 km)",
+  "fare_currency": "SYN",
+  "fare_note": "SYN is a synthetic unit. These are not prices and imply no real availability."
+}
