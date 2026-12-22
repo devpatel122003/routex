@@ -247,6 +247,8 @@ def test_bidirectional_falls_back_with_stop_cap():
         dict(range=math.nan),
         dict(range=True),
         dict(max_stops=-1),
+        dict(max_stops=33),
+        dict(range=10**400),
         dict(max_stops=1.5),
         dict(closed="AB"),
         dict(closed=[1]),

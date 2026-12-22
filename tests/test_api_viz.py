@@ -42,6 +42,8 @@ def test_v1_contract(c):
         ({"origin": "A", "destination": "D", "extra": 1}, 400),
         ({"origin": ["A"], "destination": "D"}, 400),
         ({"origin": "A", "destination": "D", "range": "far"}, 400),
+        ({"origin": "A", "destination": "D", "range": 10**400}, 400),  # was a 500
+        ({"origin": "A", "destination": "D", "max_stops": 1000}, 400),
         ([], 400),
     ],
 )
