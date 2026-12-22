@@ -145,8 +145,25 @@ def astar_bands(meta, queries):
                 for q in qs
             )
             ratios = [x / y for x, y in zip(a, d)]
+            alt = [q["res"]["alt/distance"][1] for q in qs if "alt/distance" in q["res"]]
+            extra = {}
+            if len(alt) == len(qs):
+                extra = {
+                    "alt_expanded_median": statistics.median(alt),
+                    "alt_ratio_median": statistics.median(x / y for x, y in zip(alt, d)),
+                    "alt_same_distance": sum(
+                        math.isclose(
+                            q["res"]["dijkstra/distance"][0],
+                            q["res"]["alt/distance"][0],
+                            rel_tol=1e-9,
+                            abs_tol=1e-6,
+                        )
+                        for q in qs
+                    ),
+                }
             out.append(
                 {
+                    **extra,
                     "graph": g,
                     "band": band,
                     "n": len(qs),
@@ -158,6 +175,21 @@ def astar_bands(meta, queries):
                     "astar_fewer_share": sum(x < y for x, y in zip(a, d)) / len(qs),
                 }
             )
+    return out
+
+
+def fare_effort(meta, queries):
+    """Median airports expanded on the fare objective, per graph, reachable pairs."""
+    out = []
+    for g in meta["graphs"]:
+        qs = [q for q in queries if q["g"] == g and q["oracle"]["fare"] is not None]
+        if not qs or "alt/fare" not in qs[0]["res"]:
+            continue
+        med = {
+            k: statistics.median(q["res"][f"{k}/fare"][1] for q in qs)
+            for k in ("dijkstra", "astar", "alt")
+        }
+        out.append({"graph": g, "n": len(qs), **med})
     return out
 
 
@@ -323,7 +355,7 @@ def _n(v, d=1):
     return f"{v:,}"
 
 
-def markdown(run: Path, meta, rows, bands, checks, rel: str):
+def markdown(run: Path, meta, rows, bands, checks, rel: str, queries=()):
     hw = meta["hardware"]
     passed = sum(c["pass"] for c in checks)
     lines = [
@@ -339,13 +371,16 @@ def markdown(run: Path, meta, rows, bands, checks, rel: str):
         "",
         "**Graphs**",
         "",
-        "| graph | version | airports | directed legs | build ms | queries | distinct pairs |",
-        "|---|---|---:|---:|---:|---:|---:|",
+        "| graph | version | airports | directed legs | build ms | ALT landmarks ms (KiB) | queries | distinct pairs |",
+        "|---|---|---:|---:|---:|---:|---:|---:|",
     ]
     for g in meta["graph_info"]:
+        lm = g.get("landmark_ms") or {}
+        lmb = g.get("landmark_bytes") or {}
+        lms = " · ".join(f"{o} {lm[o]:.1f} ({lmb[o] / 1024:,.0f})" for o in sorted(lm)) or "—"
         lines.append(
             f"| {g['g']} | `{g['version']}` | {g['airports']:,} | {g['legs']:,} | "
-            f"{g['build_ms']:.2f} | {g['queries']:,} | {g['distinct_pairs']:,} |"
+            f"{g['build_ms']:.2f} | {lms} | {g['queries']:,} | {g['distinct_pairs']:,} |"
         )
     lines += [
         "",
@@ -407,19 +442,59 @@ def markdown(run: Path, meta, rows, bands, checks, rel: str):
         "**When does A\\* explore fewer airports?** (distance objective, reachable queries, "
         "split into thirds by great-circle distance)",
         "",
-        "| graph | band | queries | identical distance | Dijkstra median expanded | A* median expanded | median ratio | A* expanded fewer |",
-        "|---|---|---:|---:|---:|---:|---:|---:|",
+        "| graph | band | queries | identical distance | Dijkstra median expanded | A* median expanded | median ratio | A* expanded fewer | ALT median expanded | ALT median ratio |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for b in bands:
+        alt = (
+            f"{_n(b['alt_expanded_median'])} | {b['alt_ratio_median']:.2f}"
+            if "alt_expanded_median" in b
+            else "— | —"
+        )
         lines.append(
             f"| {b['graph']} | {b['band']} | {b['n']:,} | {b['same_distance']:,} | "
             f"{_n(b['dijkstra_expanded_median'])} | {_n(b['astar_expanded_median'])} | "
-            f"{b['ratio_median']:.2f} | {100 * b['astar_fewer_share']:.0f}% |"
+            f"{b['ratio_median']:.2f} | {100 * b['astar_fewer_share']:.0f}% | {alt} |"
         )
+    fares = fare_effort(meta, queries)
+    if fares:
+        lines += [
+            "",
+            "**Fare objective: median airports expanded** (reachable pairs; A\\* uses the "
+            "fare-per-km floor, ALT adds landmark bounds; ratios are to Dijkstra)",
+            "",
+            "| graph | queries | Dijkstra | A* | ALT | A*/Dijkstra | ALT/Dijkstra |",
+            "|---|---:|---:|---:|---:|---:|---:|",
+        ]
+        for f in fares:
+            lines.append(
+                f"| {f['graph']} | {f['n']:,} | {_n(f['dijkstra'])} | {_n(f['astar'])} | {_n(f['alt'])} | "
+                f"{f['astar'] / f['dijkstra']:.2f} | {f['alt'] / f['dijkstra']:.2f} |"
+            )
     return "\n".join(lines) + "\n"
 
 
-def headline(meta, rows, bands, checks, rel):
+def _alt_line(meta, queries, g, short, long):
+    fare = next((f for f in fare_effort(meta, queries) if f["graph"] == g), None)
+    info = next(i for i in meta["graph_info"] if i["g"] == g)
+    text = (
+        f"- ALT (A* plus landmark bounds) on the same queries: {short['alt_ratio_median']:.2f}× "
+        f"(shortest third) and {long['alt_ratio_median']:.2f}× (longest third) of Dijkstra's airports"
+    )
+    if fare:
+        text += (
+            f"; on fares {fare['alt'] / fare['dijkstra']:.2f}× against A*'s "
+            f"{fare['astar'] / fare['dijkstra']:.2f}×"
+        )
+    lm = info.get("landmark_ms") or {}
+    if lm:
+        text += (
+            f". Landmark preprocessing: {max(lm.values()):,.0f} ms per objective, once per graph"
+        )
+    return text + "."
+
+
+def headline(meta, rows, bands, checks, rel, queries=()):
     """Short README block: every number here comes from the run files."""
     by = {(r["graph"], r["solver"]): r for r in rows}
     out = []
@@ -446,6 +521,8 @@ def headline(meta, rows, bands, checks, rel):
                 f"route distance in {long['same_distance'] + short['same_distance']:,} of "
                 f"{long['n'] + short['n']:,} of those queries."
             )
+            if "alt_ratio_median" in long:
+                out.append(_alt_line(meta, queries, largest, short, long))
     exact = [r for r in rows if not r["solver"].startswith("greedy")]
     total = sum(r["queries"] for r in exact)
     out.append(
@@ -460,7 +537,7 @@ def headline(meta, rows, bands, checks, rel):
     return "\n".join(out) + "\n"
 
 
-def headline_openflights(meta, rows, bands, checks, rel):
+def headline_openflights(meta, rows, bands, checks, rel, queries=()):
     """README block for the real-network run; every number comes from the run files."""
     by = {(r["graph"], r["solver"]): r for r in rows}
     g = "openflights"
@@ -482,6 +559,16 @@ def headline_openflights(meta, rows, bands, checks, rel):
         f"- A* expanded fewer airports than Dijkstra on {fewer:,} of {n:,} connected pairs "
         f"(median ratio {lo:.2f}–{hi:.2f}× by distance band), with identical distance on {same:,}. "
         f"Cold p50: Dijkstra {_n(dj['cold_p50_us'])} µs, A* {_n(a['cold_p50_us'])} µs.",
+        *(
+            [
+                f"- ALT (A* plus landmark bounds): median {min(b['alt_ratio_median'] for b in reach):.2f}–"
+                f"{max(b['alt_ratio_median'] for b in reach):.2f}× of Dijkstra's airports, identical distance on "
+                f"{sum(b['alt_same_distance'] for b in reach):,}; cold p50 "
+                f"{_n(by[(g, 'alt/distance')]['cold_p50_us'])} µs."
+            ]
+            if all("alt_ratio_median" in b for b in reach)
+            else []
+        ),
         f"- {sum(c['pass'] for c in checks)}/{len(checks)} validation checks passed over "
         f"{sum(r['queries'] for r in exact):,} solver-query pairs (no fares in this data, "
         f"so fare solvers were not run).",
@@ -526,18 +613,18 @@ def main():
         rel = run.relative_to(ROOT).as_posix()
     except ValueError:
         rel = "."
-    md = markdown(run, meta, rows, bands, checks, rel)
-    (run / "report.md").write_text(markdown(run, meta, rows, bands, checks, "."))
+    md = markdown(run, meta, rows, bands, checks, rel, queries)
+    (run / "report.md").write_text(markdown(run, meta, rows, bands, checks, ".", queries))
     if a.update_docs and real:
         replace_block(ROOT / "BENCHMARKS.md", md, "bench-openflights")
         replace_block(
             ROOT / "README.md",
-            headline_openflights(meta, rows, bands, checks, rel),
+            headline_openflights(meta, rows, bands, checks, rel, queries),
             "bench-openflights",
         )
     elif a.update_docs:
         replace_block(ROOT / "BENCHMARKS.md", md)
-        replace_block(ROOT / "README.md", headline(meta, rows, bands, checks, rel))
+        replace_block(ROOT / "README.md", headline(meta, rows, bands, checks, rel, queries))
     print(md)
     return 0 if all(c["pass"] for c in checks) else 1
 

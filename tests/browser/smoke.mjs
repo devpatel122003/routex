@@ -131,6 +131,21 @@ async function main() {
     assert.notEqual(style, "none");
   });
 
+  await check("ALT is offered on stored legs and disabled on the range-only graph", async () => {
+    await page.goto(`${BASE}/?graph=fixture&origin=A&destination=D&algorithm=alt`);
+    await settle(page);
+    assert.match(await page.textContent("#status"), /A → B → D/);
+    assert.equal(await page.locator("#compare-table tr[data-alg=alt]").count(), 1);
+    await page.goto(`${BASE}/?graph=fixture-range&origin=A&destination=D`);
+    await settle(page);
+    assert.equal(await page.$eval("#algorithm option[value=alt]", (o) => o.disabled), true);
+    assert.equal(await page.locator("#compare-table tr[data-alg=alt]").count(), 0);
+    // regression: the page used to miss the API's simulated_legs flag, so range-only
+    // legs were drawn solid and the fare panel never said they have no fares
+    assert.ok((await page.locator("#map-a line.sim").count()) > 0);
+    await page.waitForFunction(() => /Range-only legs have no fares/.test(document.getElementById("pareto").textContent));
+  });
+
   await check("cancel a trace on the 1,000-airport graph", async () => {
     await page.goto(`${BASE}/?graph=synthetic-1000&origin=S022&destination=S971&algorithm=dijkstra`);
     await settle(page);

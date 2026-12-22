@@ -69,7 +69,7 @@
     <a class="button secondary" href="/" id="reset">Reset</a>
     <button type="button" class="secondary" id="share" hidden>Copy share link</button>
   </div>
-  <p class="hint" id="contract-hint">Fewest legs needs BFS; greedy and A* on km need the distance objective. Bidirectional Dijkstra falls back to the reference solver when a stop cap is set.</p>
+  <p class="hint" id="contract-hint">Fewest legs needs BFS; greedy needs the distance objective. ALT is A* with landmark lower bounds; it needs stored legs, so it is off on the range-only graph. Bidirectional Dijkstra falls back to the reference solver when a stop cap is set.</p>
 </form>
 
 <section id="results" aria-labelledby="results-h">
@@ -113,7 +113,7 @@
   </div>
   <p class="hint" id="options-note" aria-live="polite"></p>
 
-  <h3>Same query, three distance searches</h3>
+  <h3>Same query, {{ rows|length }} distance searches</h3>
   <div class="table-wrap">
   <table id="compare-table">
     <caption>Distance objective with the closures and range above. Hover or focus a row to outline its path; click to replay it.</caption>
