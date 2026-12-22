@@ -142,3 +142,12 @@ def test_svg_is_valid_and_labelled():
     ssvg = render_svg(sim, sim.route("A", "D"))
     assert 'stroke-dasharray="6 4"' in ssvg and "simulated" in ssvg
     ET.fromstring(ssvg)
+
+
+def test_projection_keeps_pacific_seam_for_whole_globe_data():
+    from routex.viz import centre_longitude
+
+    # regional data: centred opposite its widest empty gap
+    assert abs(centre_longitude([170, 175, -175]) - 177.5) < 1e-9
+    # airports every 30 degrees all the way round: no gap of 40 degrees or more
+    assert centre_longitude(list(range(-180, 180, 30))) == 0.0

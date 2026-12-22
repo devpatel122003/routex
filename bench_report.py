@@ -45,7 +45,7 @@ def summarise(meta, queries, timings, memory):
         if g not in info:
             continue
         qs = [q for q in queries if q["g"] == g]
-        for solver in meta["solvers"]:
+        for solver in info[g].get("solvers", meta["solvers"]):
             alg, obj = solver.split("/")
             res = [q["res"][solver] for q in qs]
             truth = [q["oracle"][obj] for q in qs]
@@ -460,8 +460,40 @@ def headline(meta, rows, bands, checks, rel):
     return "\n".join(out) + "\n"
 
 
-def replace_block(path: Path, text: str):
-    start, end = "<!-- bench:start -->", "<!-- bench:end -->"
+def headline_openflights(meta, rows, bands, checks, rel):
+    """README block for the real-network run; every number comes from the run files."""
+    by = {(r["graph"], r["solver"]): r for r in rows}
+    g = "openflights"
+    gr = by[(g, "greedy/distance")]
+    dj, a = by[(g, "dijkstra/distance")], by[(g, "astar/distance")]
+    reach = [b for b in bands if b["graph"] == g]
+    n = sum(b["n"] for b in reach)
+    same = sum(b["same_distance"] for b in reach)
+    fewer = round(sum(b["astar_fewer_share"] * b["n"] for b in reach))
+    lo = min(b["ratio_median"] for b in reach)
+    hi = max(b["ratio_median"] for b in reach)
+    exact = [r for r in rows if not r["solver"].startswith("greedy")]
+    out = [
+        f"- OpenFlights network ({gr['airports']:,} airports, {gr['legs']:,} directed legs, "
+        f"route data frozen in June 2014), {gr['queries']:,} random airport pairs: "
+        f"{gr['feasible']:,} are connected.",
+        f"- Greedy reaches {gr['solved_among_feasible']:,} of {gr['feasible']:,}; where it arrives, "
+        f"its median route is {_n(gr.get('excess_pct_median'))}% longer than the shortest.",
+        f"- A* expanded fewer airports than Dijkstra on {fewer:,} of {n:,} connected pairs "
+        f"(median ratio {lo:.2f}–{hi:.2f}× by distance band), with identical distance on {same:,}. "
+        f"Cold p50: Dijkstra {_n(dj['cold_p50_us'])} µs, A* {_n(a['cold_p50_us'])} µs.",
+        f"- {sum(c['pass'] for c in checks)}/{len(checks)} validation checks passed over "
+        f"{sum(r['queries'] for r in exact):,} solver-query pairs (no fares in this data, "
+        f"so fare solvers were not run).",
+        f"\nRun `{Path(rel).name}`, revision `{(meta['revision'] or '?')[:12]}`. "
+        f"Data: [OpenFlights](https://openflights.org/data.php), ODbL. "
+        f"[Full tables](BENCHMARKS.md#real-network-openflights) · [raw data]({rel}).\n",
+    ]
+    return "\n".join(out) + "\n"
+
+
+def replace_block(path: Path, text: str, name: str = "bench"):
+    start, end = f"<!-- {name}:start -->", f"<!-- {name}:end -->"
     body = path.read_text()
     if start not in body or end not in body:
         raise SystemExit(f"{path} has no {start} ... {end} markers")
@@ -484,9 +516,11 @@ def main():
     (run / "summary.json").write_text(
         json.dumps({"rows": rows, "astar_bands": bands}, indent=1) + "\n"
     )
-    ratio_chart(bands, run / "astar_ratio.svg", [g for g in meta["graphs"] if g != "fixture"])
+    real = meta["profile"] == "openflights"
     big = [g for g in meta["graphs"] if g != "fixture"]
-    if big:
+    if not real:  # no charts drawn from third-party data (OpenFlights asks for a license)
+        ratio_chart(bands, run / "astar_ratio.svg", big)
+    if big and not real:
         scatter_chart(queries, "1000" if "1000" in big else big[-1], run / "expanded_by_query.svg")
     try:
         rel = run.relative_to(ROOT).as_posix()
@@ -494,7 +528,14 @@ def main():
         rel = "."
     md = markdown(run, meta, rows, bands, checks, rel)
     (run / "report.md").write_text(markdown(run, meta, rows, bands, checks, "."))
-    if a.update_docs:
+    if a.update_docs and real:
+        replace_block(ROOT / "BENCHMARKS.md", md, "bench-openflights")
+        replace_block(
+            ROOT / "README.md",
+            headline_openflights(meta, rows, bands, checks, rel),
+            "bench-openflights",
+        )
+    elif a.update_docs:
         replace_block(ROOT / "BENCHMARKS.md", md)
         replace_block(ROOT / "README.md", headline(meta, rows, bands, checks, rel))
     print(md)

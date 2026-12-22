@@ -50,11 +50,13 @@
   }
 
   // ---------------------------------------------------------------- projection
+  const GLOBAL_GAP = 40; // degrees; keep in step with routex/viz.py
   const wrap = (l) => ((((l + 180) % 360) + 360) % 360) - 180;
   function centreLon(lons) {
     const xs = lons.map(wrap).sort((a, b) => a - b);
     let best = [xs[0] + 360 - xs[xs.length - 1], xs[xs.length - 1]];
     for (let i = 1; i < xs.length; i++) if (xs[i] - xs[i - 1] > best[0]) best = [xs[i] - xs[i - 1], xs[i - 1]];
+    if (best[0] < GLOBAL_GAP) return 0;                  // whole-globe data: keep the seam in the Pacific
     return wrap(best[1] + best[0] / 2 + 180);
   }
   function projection(coords) {
@@ -316,6 +318,8 @@
       session.raf = requestAnimationFrame(tick);
       highlightRow(q.algorithm);
       $("land-note").hidden = !(graph.airports.length > 60 && land);
+      $("land-note").textContent = "Grey outlines: Natural Earth land (public domain), for orientation only. " +
+        (graph.mode === "observed" ? "Airports and legs come from the imported dataset described above." : "The airports and legs are still synthetic.");
       loadOptions(body, abort.signal, panels[0]);
     } catch (e) {
       if (!abort.signal.aborted) showError(e.message);
@@ -354,7 +358,9 @@
         `${p.itinerary.join(" → ")}: ${p.distance.toFixed(1)} km` + (p.cost !== null ? `, fare ${p.cost.toFixed(2)} ${graph.fare_currency || ""}` : "") + `, ${p.stops} stop(s)`)));
       if (!a.paths.length) alt.appendChild(Object.assign(document.createElement("li"), { textContent: "No route under these constraints." }));
       let msg = a.note ? `${a.note}. ` : "";
-      if (!graph.simulated) {
+      if (!graph.simulated && !graph.fare_currency) {
+        par.appendChild(Object.assign(document.createElement("li"), { textContent: "This graph has no fares, so there is no fare trade-off." }));
+      } else if (!graph.simulated) {
         const p = await api("/v1/pareto", { graph: body.graph, origin: body.origin, destination: body.destination, closed: body.closed, range: body.range, max_stops: body.max_stops }, signal);
         p.options.forEach((o) => par.appendChild(optionItem(o, panel,
           `${o.cost.toFixed(2)} ${graph.fare_currency || ""} with ${o.legs} leg(s): ${o.itinerary.join(" → ")}`)));
