@@ -1,7 +1,7 @@
 """Turn a benchmark run directory into tables and charts. Never edit numbers by hand.
 
 python bench_report.py runs/<run-id>                  # writes report.md, summary.json, *.svg
-python bench_report.py runs/<run-id> --update-docs    # also refreshes BENCHMARKS.md / README.md
+python bench_report.py runs/<run-id> --update-docs    # also refreshes BENCHMARKS.md
 """
 
 from __future__ import annotations
@@ -495,7 +495,7 @@ def _alt_line(meta, queries, g, short, long):
 
 
 def headline(meta, rows, bands, checks, rel, queries=()):
-    """Short README block: every number here comes from the run files."""
+    """Short summary block: every number here comes from the run files."""
     by = {(r["graph"], r["solver"]): r for r in rows}
     out = []
     fx = by.get(("fixture", "greedy/distance"))
@@ -538,7 +538,7 @@ def headline(meta, rows, bands, checks, rel, queries=()):
 
 
 def headline_openflights(meta, rows, bands, checks, rel, queries=()):
-    """README block for the real-network run; every number comes from the run files."""
+    """Summary block for the real-network run; every number comes from the run files."""
     by = {(r["graph"], r["solver"]): r for r in rows}
     g = "openflights"
     gr = by[(g, "greedy/distance")]
@@ -618,13 +618,15 @@ def main():
     if a.update_docs and real:
         replace_block(ROOT / "BENCHMARKS.md", md, "bench-openflights")
         replace_block(
-            ROOT / "README.md",
+            ROOT / "BENCHMARKS.md",
             headline_openflights(meta, rows, bands, checks, rel, queries),
-            "bench-openflights",
+            "summary-openflights",
         )
     elif a.update_docs:
         replace_block(ROOT / "BENCHMARKS.md", md)
-        replace_block(ROOT / "README.md", headline(meta, rows, bands, checks, rel, queries))
+        replace_block(
+            ROOT / "BENCHMARKS.md", headline(meta, rows, bands, checks, rel, queries), "summary"
+        )
     print(md)
     return 0 if all(c["pass"] for c in checks) else 1
 
